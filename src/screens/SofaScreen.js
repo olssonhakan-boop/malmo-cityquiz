@@ -63,7 +63,7 @@ function ProgressRing({current, total}) {
       Animated.timing(scale, {toValue: 1.15, duration: 120, useNativeDriver: true}),
       Animated.spring(scale, {toValue: 1, friction: 5, useNativeDriver: true}),
     ]).start();
-  }, [current]);
+  }, [current, scale]);
 
   return (
     <Animated.View style={[styles.ringWrap, {transform: [{scale}]}]}>
@@ -109,7 +109,7 @@ function ScoreBar({count, total, color, align}) {
   useEffect(() => {
     const target = total > 0 ? (count / total) * BAR_MAX_W : 0;
     Animated.spring(widthAnim, {toValue: target, friction: 6, useNativeDriver: false}).start();
-  }, [count, total]);
+  }, [count, total, widthAnim]);
 
   return (
     <View style={[styles.barWrap, align === 'right' && styles.barWrapRight]}>
