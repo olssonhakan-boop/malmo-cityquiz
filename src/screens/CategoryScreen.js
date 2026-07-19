@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import React, {useState, useMemo} from 'react';
 import {
   View,
   Text,
@@ -7,18 +7,23 @@ import {
   ImageBackground,
   StatusBar,
   SafeAreaView,
+  ScrollView,
+  ActivityIndicator,
   useWindowDimensions,
 } from 'react-native';
-import {t} from '../utils/i18n';
+import {t, categoryLabel} from '../utils/i18n';
 import {playClick} from '../utils/sound';
+import {useLocations} from '../hooks/useLocations';
+import {useCategories} from '../hooks/useCategories';
 
 const BG_IMAGE = require('../assets/category.jpg');
 
-const CATEGORIES = [
-  {id: 'kandisar', labelKey: 'catKandisar', image: require('../assets/kandisar.jpg')},
-  {id: 'historia', labelKey: 'catHistoria', image: require('../assets/historia.jpg')},
-  {id: 'platser',  labelKey: 'catPlatser',  image: require('../assets/platser.jpg')},
-];
+const CATEGORY_IMAGES = {
+  historia: require('../assets/historia.jpg'),
+  personer: require('../assets/kandisar.jpg'),
+  arkitektur: require('../assets/platser.jpg'),
+};
+const DEFAULT_IMAGE = require('../assets/category.jpg');
 
 const GOLD = '#C8A840';
 const CARD_BG = 'rgba(44,30,15,0.78)';
@@ -26,8 +31,15 @@ const CARD_BG = 'rgba(44,30,15,0.78)';
 export default function CategoryScreen({lang, onStart, soundEnabled, hapticEnabled}) {
   const {width, height} = useWindowDimensions();
   const s = makeStyles(width, height);
+  const {locations, loading, error} = useLocations();
+  const {getCategoryConfig} = useCategories();
 
   const [selected, setSelected] = useState([]);
+
+  const categories = useMemo(() => {
+    const set = new Set(locations.filter(loc => loc.category).map(loc => loc.category));
+    return Array.from(set).sort((a, b) => categoryLabel(lang, a).localeCompare(categoryLabel(lang, b)));
+  }, [locations, lang]);
 
   function toggle(id) {
     setSelected(prev =>
@@ -36,10 +48,24 @@ export default function CategoryScreen({lang, onStart, soundEnabled, hapticEnabl
   }
 
   function handleStart() {
-    onStart({
-      mode: 'map',
-      categories: selected.length > 0 ? selected : CATEGORIES.map(c => c.id),
-    });
+    onStart({mode: 'map', categories: selected.length > 0 ? selected : categories});
+  }
+
+  if (loading && categories.length === 0) {
+    return (
+      <View style={s.center}>
+        <ActivityIndicator size="large" color={GOLD} />
+        <Text style={s.loadingText}>{t(lang, 'loading')}</Text>
+      </View>
+    );
+  }
+
+  if (error && categories.length === 0) {
+    return (
+      <View style={s.center}>
+        <Text style={s.errorText}>{t(lang, 'errorFetch')}</Text>
+      </View>
+    );
   }
 
   return (
@@ -52,35 +78,38 @@ export default function CategoryScreen({lang, onStart, soundEnabled, hapticEnabl
           <Text style={s.title}>{t(lang, 'categoryTitle')}</Text>
           <Text style={s.hint}>{t(lang, 'categoryHint')}</Text>
 
-          <View style={s.grid}>
-            {CATEGORIES.map(cat => {
-              const isSel = selected.includes(cat.id);
-              return (
-                <TouchableOpacity
-                  key={cat.id}
-                  style={[s.card, isSel && s.cardSelected]}
-                  onPress={() => { playClick(soundEnabled, hapticEnabled); toggle(cat.id); }}
-                  activeOpacity={0.85}>
-                  <ImageBackground
-                    source={cat.image}
-                    style={s.cardBg}
-                    resizeMode="cover"
-                    imageStyle={s.cardImage}>
-                    <View style={s.cardDimOverlay} />
-                    <View style={s.cardContent}>
-                      <View style={s.labelBadge}>
-                        <Text style={s.cardLabel}>{t(lang, cat.labelKey)}</Text>
+          <ScrollView style={s.scroll} contentContainerStyle={s.scrollContent} showsVerticalScrollIndicator={false}>
+            <View style={s.grid}>
+              {categories.map(cat => {
+                const isSel = selected.includes(cat);
+                const cfg = getCategoryConfig(cat);
+                return (
+                  <TouchableOpacity
+                    key={cat}
+                    style={[s.card, isSel && s.cardSelected]}
+                    onPress={() => { playClick(soundEnabled, hapticEnabled); toggle(cat); }}
+                    activeOpacity={0.85}>
+                    <ImageBackground
+                      source={CATEGORY_IMAGES[cat] ?? DEFAULT_IMAGE}
+                      style={s.cardBg}
+                      resizeMode="cover"
+                      imageStyle={s.cardImage}>
+                      <View style={s.cardDimOverlay} />
+                      <View style={s.cardContent}>
+                        <View style={s.labelBadge}>
+                          <Text style={s.cardIcon}>{cfg.icon}</Text>
+                          <Text style={s.cardLabel}>{categoryLabel(lang, cat)}</Text>
+                        </View>
                       </View>
-                    </View>
-                    {/* Cirkel uppe till höger: tom ram om ej vald, ifylld med bock om vald */}
-                    <View style={[s.checkBadge, isSel && s.checkBadgeSel]}>
-                      {isSel && <Text style={s.checkIcon}>✓</Text>}
-                    </View>
-                  </ImageBackground>
-                </TouchableOpacity>
-              );
-            })}
-          </View>
+                      <View style={[s.checkBadge, isSel && s.checkBadgeSel]}>
+                        {isSel && <Text style={s.checkIcon}>✓</Text>}
+                      </View>
+                    </ImageBackground>
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+          </ScrollView>
 
           <View style={s.btnRow}>
             <TouchableOpacity style={s.goldBtn} onPress={() => { playClick(soundEnabled, hapticEnabled); handleStart(); }} activeOpacity={0.85}>
@@ -100,7 +129,7 @@ function makeStyles(width, height) {
   const hp = pct => height * (pct / 100);
   const fs = size => Math.round(size * (width / 390));
 
-  const CARD_H = hp(18);
+  const CARD_H = hp(15);
 
   return StyleSheet.create({
     root: {flex: 1},
@@ -110,25 +139,34 @@ function makeStyles(width, height) {
       backgroundColor: 'rgba(8,4,0,0.50)',
     },
     safe: {flex: 1, paddingHorizontal: wp(5)},
+    center: {
+      flex: 1,
+      justifyContent: 'center',
+      alignItems: 'center',
+      backgroundColor: 'rgba(8,4,0,0.85)',
+    },
+    loadingText: {marginTop: hp(1.5), fontSize: fs(15), color: '#fff'},
+    errorText: {fontSize: fs(15), color: '#e74c3c', textAlign: 'center'},
 
     title: {
       fontSize: fs(22),
       fontWeight: '800',
       color: '#fff',
       textAlign: 'center',
-      marginTop: hp(11),
+      marginTop: hp(6),
       marginBottom: hp(0.5),
     },
     hint: {
       fontSize: fs(13),
       color: 'rgba(255,255,255,0.6)',
       textAlign: 'center',
-      marginBottom: hp(3),
+      marginBottom: hp(2.5),
     },
 
-    grid: {
-      gap: hp(2),
-    },
+    scroll: {flex: 1},
+    scrollContent: {paddingBottom: hp(2)},
+
+    grid: {gap: hp(2)},
 
     card: {
       height: CARD_H,
@@ -138,29 +176,31 @@ function makeStyles(width, height) {
       borderColor: 'transparent',
       elevation: 6,
     },
-    cardSelected: {
-      borderColor: GOLD,
-    },
+    cardSelected: {borderColor: GOLD},
     cardBg: {
       flex: 1,
       justifyContent: 'flex-end',
     },
-    cardImage: {
-      borderRadius: wp(3),
-    },
+    cardImage: {borderRadius: wp(3)},
     cardDimOverlay: {
       ...StyleSheet.absoluteFillObject,
       backgroundColor: 'rgba(0,0,0,0.25)',
     },
-    cardContent: {
-      padding: wp(3),
-    },
+    cardContent: {padding: wp(3)},
     labelBadge: {
       backgroundColor: CARD_BG,
       alignSelf: 'flex-start',
       borderRadius: wp(2),
       paddingVertical: hp(0.5),
       paddingHorizontal: wp(3),
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: wp(1.5),
+    },
+    cardIcon: {
+      fontFamily: 'MaterialSymbolsOutlined',
+      fontSize: fs(16),
+      color: GOLD,
     },
     cardLabel: {
       fontSize: fs(15),
@@ -192,15 +232,16 @@ function makeStyles(width, height) {
 
     btnRow: {
       alignItems: 'center',
-      marginTop: hp(4),
+      marginTop: hp(2.5),
+      marginBottom: hp(2),
     },
     goldBtn: {
       backgroundColor: GOLD,
       borderRadius: 50,
       paddingVertical: hp(1.6),
       paddingHorizontal: wp(10),
-      elevation: 8,
       overflow: 'hidden',
+      elevation: 8,
       borderBottomWidth: 4,
       borderBottomColor: 'rgba(0,0,0,0.30)',
     },
@@ -212,9 +253,9 @@ function makeStyles(width, height) {
       borderRadius: 50,
     },
     goldBtnText: {
+      color: '#1a0f00',
       fontSize: fs(15),
       fontWeight: '700',
-      color: '#1a0f00',
       letterSpacing: 0.3,
     },
   });
