@@ -60,7 +60,7 @@ export default function FreeQuestionsPanel({locations, lang, completedIds, onSel
                     }}
                     disabled={isDone}>
                     <Text style={styles.itemIcon}>{isDone ? '✅' : '❓'}</Text>
-                    <View style={{flex: 1}}>
+                    <View style={styles.itemTextWrap}>
                       <Text style={[styles.itemTitle, isDone && styles.itemTitleDone]}>
                         {item.title[lang] || item.title.sv}
                       </Text>
@@ -141,6 +141,7 @@ const styles = StyleSheet.create({
   },
   itemDone: {opacity: 0.5},
   itemIcon: {fontSize: 20, marginRight: 12},
+  itemTextWrap: {flex: 1},
   itemTitle: {fontSize: 15, color: '#333'},
   itemTitleDone: {textDecorationLine: 'line-through', color: '#aaa'},
   itemSub: {fontSize: 12, color: '#aaa', marginTop: 2},

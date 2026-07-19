@@ -1,4 +1,4 @@
-import React, {useEffect, useRef, useState} from 'react';
+import React, {useEffect, useMemo, useRef, useState} from 'react';
 import {View, Text} from 'react-native';
 import {Marker} from 'react-native-maps';
 
@@ -35,6 +35,48 @@ export default function ClusterMarker({coordinate, count, size, onPress}) {
   }, [count, size]);
 
   const iconSize = size * 0.55;
+  const plusSize = size * 0.22;
+
+  const containerStyle = useMemo(
+    () => ({
+      width: size,
+      height: size,
+      borderRadius: size / 2,
+      backgroundColor: GOLD,
+      alignItems: 'center',
+      justifyContent: 'center',
+      borderWidth: 2,
+      borderColor: '#fff',
+      elevation: 5,
+    }),
+    [size],
+  );
+
+  const iconStyle = useMemo(
+    () => ({
+      fontFamily: 'MaterialSymbolsOutlined',
+      fontSize: iconSize,
+      color: '#1a0f00',
+      lineHeight: iconSize * 1.1,
+    }),
+    [iconSize],
+  );
+
+  const plusStyle = useMemo(
+    () => ({
+      position: 'absolute',
+      bottom: -1,
+      right: -1,
+      fontSize: plusSize,
+      fontWeight: '800',
+      color: '#fff',
+      backgroundColor: GOLD_DARK,
+      borderRadius: 4,
+      paddingHorizontal: 2,
+      lineHeight: plusSize * 1.25,
+    }),
+    [plusSize],
+  );
 
   return (
     <Marker
@@ -42,41 +84,12 @@ export default function ClusterMarker({coordinate, count, size, onPress}) {
       onPress={onPress}
       anchor={{x: 0.5, y: 0.5}}
       tracksViewChanges={tracksViewChanges}>
-      <View
-        style={{
-          width: size,
-          height: size,
-          borderRadius: size / 2,
-          backgroundColor: GOLD,
-          alignItems: 'center',
-          justifyContent: 'center',
-          borderWidth: 2,
-          borderColor: '#fff',
-          elevation: 5,
-        }}>
-        <Text
-          style={{
-            fontFamily: 'MaterialSymbolsOutlined',
-            fontSize: iconSize,
-            color: '#1a0f00',
-            lineHeight: iconSize * 1.1,
-          }}>
+      <View style={containerStyle}>
+        <Text style={iconStyle}>
           {getCounterIcon(count)}
         </Text>
         {count > 9 && (
-          <Text
-            style={{
-              position: 'absolute',
-              bottom: -1,
-              right: -1,
-              fontSize: size * 0.22,
-              fontWeight: '800',
-              color: '#fff',
-              backgroundColor: GOLD_DARK,
-              borderRadius: 4,
-              paddingHorizontal: 2,
-              lineHeight: size * 0.28,
-            }}>
+          <Text style={plusStyle}>
             +
           </Text>
         )}

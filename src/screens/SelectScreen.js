@@ -11,8 +11,7 @@ import {
   BackHandler,
   useWindowDimensions,
 } from 'react-native';
-import {t, categoryLabel} from '../utils/i18n';
-import {useCategories} from '../hooks/useCategories';
+import {t} from '../utils/i18n';
 import SettingsModal from '../components/SettingsModal';
 import {playClick} from '../utils/sound';
 
@@ -21,21 +20,13 @@ const BG_IMAGE = require('../assets/category.jpg');
 const ICON_MAP  = String.fromCodePoint(0xe55b); // map
 const ICON_SOFA = String.fromCodePoint(0xe16b); // weekend
 
-const ALL_CATEGORIES = [
-  'historia', 'kultur', 'arkitektur', 'kuriosa',
-  'konst', 'personer', 'mat', 'natur', 'musik', 'händelser',
-];
-
 const CARD_BG = 'rgba(44,30,15,0.78)';
 const GOLD    = '#C8A840';
 
 export default function SelectScreen({lang, onLangChange, onStart, onGoBack, soundEnabled, onToggleSound, hapticEnabled, onToggleHaptic}) {
   const {width, height} = useWindowDimensions();
   const s = makeStyles(width, height);
-  const {getCategoryConfig} = useCategories();
 
-  const [showCats, setShowCats] = useState(false);
-  const [selectedCats, setSelectedCats] = useState([]);
   const [settingsVisible, setSettingsVisible] = useState(false);
 
   useEffect(() => {
@@ -46,18 +37,6 @@ export default function SelectScreen({lang, onLangChange, onStart, onGoBack, sou
     });
     return () => sub.remove();
   }, [settingsVisible, onGoBack]);
-
-  function toggleCategory(cat) {
-    setSelectedCats(prev =>
-      prev.includes(cat) ? prev.filter(c => c !== cat) : [...prev, cat],
-    );
-  }
-
-  function toggleAll() {
-    setSelectedCats(prev =>
-      prev.length === ALL_CATEGORIES.length ? [] : [...ALL_CATEGORIES],
-    );
-  }
 
   return (
     <View style={s.root}>

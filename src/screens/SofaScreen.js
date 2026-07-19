@@ -45,7 +45,7 @@ function shuffle(arr, seed) {
   const a = [...arr];
   let s = seed;
   for (let i = a.length - 1; i > 0; i--) {
-    s = (s * 1664525 + 1013904223) & 0xffffffff;
+    s = ((s * 1664525 + 1013904223) % 0x100000000 + 0x100000000) % 0x100000000;
     const j = Math.abs(s) % (i + 1);
     [a[i], a[j]] = [a[j], a[i]];
   }
@@ -135,13 +135,13 @@ function AnswerBtn({label, onPress, state}) {
   return (
     <Animated.View style={{transform: [{scale}]}}>
       <TouchableOpacity
-        style={[styles.optBtn, {backgroundColor: '#fff', borderColor: 'rgba(200,168,64,0.30)'}]}
+        style={styles.optBtn}
         onPress={onPress}
         onPressIn={handlePressIn}
         onPressOut={handlePressOut}
         activeOpacity={1}
         disabled={state !== 'idle'}>
-        <Text style={[styles.optText, {color: DARK}]}>{label}</Text>
+        <Text style={styles.optText}>{label}</Text>
       </TouchableOpacity>
     </Animated.View>
   );
@@ -369,7 +369,7 @@ export default function SofaScreen({lang, onGoHome, soundEnabled, hapticEnabled}
                 <Text style={styles.popupQuestion}>{loc(q.question, lang)}</Text>
               </View>
 
-              <Text style={[styles.popupLabel, {color: isCorrect ? '#7EE8A2' : '#FF8080'}]}>
+              <Text style={[styles.popupLabel, isCorrect ? styles.popupLabelCorrect : styles.popupLabelWrong]}>
                 {isCorrect ? `✓  ${t(lang, 'sofaCorrect')}` : `✗  ${t(lang, 'sofaWrong')}`}
               </Text>
 
@@ -476,6 +476,8 @@ const styles = StyleSheet.create({
   popupLabel: {
     fontSize: fs(22), fontWeight: '900', marginBottom: hp(1.5), letterSpacing: -0.3,
   },
+  popupLabelCorrect: {color: '#7EE8A2'},
+  popupLabelWrong: {color: '#FF8080'},
 
   // ── Fråga ────────────────────────────────────────────────────────────────────
   questionCard: {

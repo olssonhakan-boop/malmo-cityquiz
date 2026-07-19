@@ -37,7 +37,7 @@ const fs = size => Math.round(size * (SW / 390));
 function hashString(value) {
   let hash = 0;
   for (let i = 0; i < value.length; i++) {
-    hash = (hash * 31 + value.charCodeAt(i)) >>> 0;
+    hash = ((hash * 31 + value.charCodeAt(i)) % 0x100000000 + 0x100000000) % 0x100000000;
   }
   return hash;
 }
@@ -220,7 +220,7 @@ function SortOrder({question, lang, onCorrect, onWrong}) {
             <Text
               style={[
                 styles.sortItemText,
-                (state === 'correct' || state === 'wrong') && {color: '#fff'},
+                (state === 'correct' || state === 'wrong') && styles.sortItemTextActive,
               ]}
               numberOfLines={2}>
               {loc(item.label, lang)}
@@ -881,6 +881,7 @@ const styles = StyleSheet.create({
   },
   sortNumText:  {color: '#fff', fontSize: fs(12), fontWeight: '800'},
   sortItemText: {fontSize: fs(14), fontWeight: '500', flex: 1, color: DARK},
+  sortItemTextActive: {color: '#fff'},
 
   // ── Resultat-kort ─────────────────────────────────────────────────────────────
   resultArea: {

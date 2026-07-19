@@ -16,7 +16,7 @@ const config = {
       return (req, res, next) => {
         if (req.headers) {
           // Strip multipart accept so Metro sends plain application/javascript
-          req.headers['accept'] = 'application/javascript';
+          req.headers.accept = 'application/javascript';
         }
         return middleware(req, res, next);
       };

@@ -65,24 +65,24 @@ export default function InfoScreen({lang, categories, onStart}) {
             <Text style={s.cardTitle}>{t(lang, 'infoProximityTitle')}</Text>
             <View style={s.markerFlow}>
               <View style={s.markerStep}>
-                <View style={[s.markerDot, {backgroundColor: '#555'}]}>
+                <View style={[s.markerDot, s.markerDotFar]}>
                   <Text style={s.markerIcon}>{ICON_MARKER}</Text>
                 </View>
                 <Text style={s.markerLabel}>{t(lang, 'infoProximityFar')}</Text>
               </View>
               <Text style={s.arrow}>→</Text>
               <View style={s.markerStep}>
-                <View style={[s.markerDot, {backgroundColor: GOLD}]}>
+                <View style={[s.markerDot, s.markerDotNearby]}>
                   <Text style={s.markerIcon}>{ICON_NEARBY}</Text>
                 </View>
-                <Text style={[s.markerLabel, {color: GOLD}]}>{t(lang, 'infoProximityNear')}</Text>
+                <Text style={[s.markerLabel, s.markerLabelNearby]}>{t(lang, 'infoProximityNear')}</Text>
               </View>
               <Text style={s.arrow}>→</Text>
               <View style={s.markerStep}>
-                <View style={[s.markerDot, {backgroundColor: '#27AE60'}]}>
+                <View style={[s.markerDot, s.markerDotDone]}>
                   <Text style={s.markerIcon}>{ICON_DONE}</Text>
                 </View>
-                <Text style={[s.markerLabel, {color: '#4CD964', fontWeight: '700'}]}>{t(lang, 'infoProximityDone')}</Text>
+                <Text style={[s.markerLabel, s.markerLabelDone]}>{t(lang, 'infoProximityDone')}</Text>
               </View>
             </View>
             <Text style={s.cardDesc}>
@@ -227,6 +227,11 @@ function makeStyles(width, height) {
       fontSize: fs(18),
       color: '#fff',
     },
+    markerDotFar: {backgroundColor: '#555'},
+    markerDotNearby: {backgroundColor: GOLD},
+    markerDotDone: {backgroundColor: '#27AE60'},
+    markerLabelNearby: {color: GOLD},
+    markerLabelDone: {color: '#4CD964', fontWeight: '700'},
     markerLabel: {
       fontSize: fs(12),
       color: 'rgba(255,255,255,0.75)',
