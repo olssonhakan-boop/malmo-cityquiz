@@ -1,4 +1,4 @@
-import React, {useState, useEffect, useRef, useCallback} from 'react';
+import React, {useState, useEffect, useCallback, useRef} from 'react';
 import {
   View,
   Text,
@@ -18,10 +18,9 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import {getDistance, UNLOCK_RADIUS, NEARBY_RADIUS} from '../utils/geo';
 import {t} from '../utils/i18n';
-import {useLocations, isLocationComplete, makeProgressId} from '../hooks/useLocations';
+import {useLocations, isLocationComplete} from '../hooks/useLocations';
 import QuizModal from '../components/QuizModal';
 import FreeQuestionsPanel from '../components/FreeQuestionsPanel';
-import LanguagePicker from '../components/LanguagePicker';
 import QuizMarker from '../components/QuizMarker';
 import ClusterMarker from '../components/ClusterMarker';
 
@@ -41,9 +40,10 @@ function getMarkerSize(latitudeDelta) {
   return 42;
 }
 
-// Klustringslogik: slår ihop markörer som är nära varandra vid given zoom
+// Klustringslogik: slår ihop markörer som är nära varandra vid given zoom.
+// Använder haversine-avstånd i meter så longitud-skalningen hanteras korrekt.
 function clusterLocations(locations, latitudeDelta) {
-  const mergeDistance = latitudeDelta * 0.12;
+  const mergeDistance = latitudeDelta * 0.12 * 111000; // meters
   const used = new Set();
   const clusters = [];
 
@@ -53,9 +53,13 @@ function clusterLocations(locations, latitudeDelta) {
     used.add(i);
     for (let j = i + 1; j < locations.length; j++) {
       if (used.has(j)) continue;
-      const dLat = Math.abs(locations[i].latitude - locations[j].latitude);
-      const dLng = Math.abs(locations[i].longitude - locations[j].longitude);
-      if (dLat < mergeDistance && dLng < mergeDistance) {
+      const d = getDistance(
+        locations[i].latitude,
+        locations[i].longitude,
+        locations[j].latitude,
+        locations[j].longitude,
+      );
+      if (d < mergeDistance) {
         group.push(locations[j]);
         used.add(j);
       }
@@ -67,14 +71,7 @@ function clusterLocations(locations, latitudeDelta) {
   return clusters;
 }
 
-// Döljer Googles POI-lager men behåller vägar, stadsdelar och landmärken
-const CUSTOM_MAP_STYLE = [
-  {featureType: 'poi', elementType: 'labels', stylers: [{visibility: 'off'}]},
-  {featureType: 'poi', elementType: 'geometry', stylers: [{visibility: 'off'}]},
-  {featureType: 'transit', elementType: 'labels.icon', stylers: [{visibility: 'off'}]},
-];
-
-export default function MapScreen({lang, onLangChange, selectedCategories, onGoHome, onGoInfo, soundEnabled}) {
+export default function MapScreen({lang, selectedCategories, onGoHome, onGoInfo, soundEnabled}) {
   const [userLocation, setUserLocation] = useState(null);
   const [locationGranted, setLocationGranted] = useState(false);
   const [completedIds, setCompletedIds] = useState(new Set());
@@ -106,10 +103,15 @@ export default function MapScreen({lang, onLangChange, selectedCategories, onGoH
         AsyncStorage.getItem(SCORE_KEY),
       ]);
       if (progressVal) setCompletedIds(new Set(JSON.parse(progressVal)));
-      if (scoreVal) setScore(parseInt(scoreVal, 10));
+      if (scoreVal) setScore(parseScore(scoreVal));
     }
     loadStored();
   }, []);
+
+  function parseScore(value) {
+    const parsed = parseInt(value, 10);
+    return Number.isNaN(parsed) ? 0 : parsed;
+  }
 
   const saveProgress = useCallback(newSet => {
     AsyncStorage.setItem(PROGRESS_KEY, JSON.stringify([...newSet]));
@@ -150,7 +152,7 @@ export default function MapScreen({lang, onLangChange, selectedCategories, onGoH
       clearTimeout(timer);
       if (watchId !== null) Geolocation.clearWatch(watchId);
     };
-  }, []);
+  }, [lang]);
 
   function getMarkerStatus(loc) {
     if (isLocationComplete(loc, completedIds)) return 'completed';
@@ -197,10 +199,24 @@ export default function MapScreen({lang, onLangChange, selectedCategories, onGoH
     AsyncStorage.setItem(SCORE_KEY, String(newScore));
   }
 
-  const totalQuestions = filteredLocations.reduce(
-    (sum, loc) => sum + loc.questions.length,
-    0,
-  );
+  function handleClusterPress(cluster) {
+    const lats = cluster.locations.map(l => l.latitude);
+    const lngs = cluster.locations.map(l => l.longitude);
+    const minLat = Math.min(...lats);
+    const maxLat = Math.max(...lats);
+    const minLng = Math.min(...lngs);
+    const maxLng = Math.max(...lngs);
+    const latDelta = Math.max(maxLat - minLat, 0.002) * 1.4;
+    const lngDelta = Math.max(maxLng - minLng, 0.002) * 1.4;
+
+    mapRef.current?.animateToRegion({
+      latitude: (minLat + maxLat) / 2,
+      longitude: (minLng + maxLng) / 2,
+      latitudeDelta: latDelta,
+      longitudeDelta: lngDelta,
+    }, 500);
+  }
+
   const completedLocations = filteredLocations.filter(loc =>
     isLocationComplete(loc, completedIds),
   ).length;
@@ -251,7 +267,7 @@ export default function MapScreen({lang, onLangChange, selectedCategories, onGoH
                   coordinate={{latitude: cluster.latitude, longitude: cluster.longitude}}
                   count={cluster.locations.length}
                   size={markerSize}
-                  onPress={() => {}}
+                  onPress={() => handleClusterPress(cluster)}
                 />
               );
             }
@@ -273,10 +289,8 @@ export default function MapScreen({lang, onLangChange, selectedCategories, onGoH
       {SHOW_DEV_SHORTCUT && gpsLocations.length > 0 && (
         <TouchableOpacity
           onPress={() => handleMarkerPress(gpsLocations[0])}
-          style={{position:'absolute',top:160,right:12,zIndex:999,
-            backgroundColor:'#C8A840',borderRadius:8,
-            paddingHorizontal:10,paddingVertical:6}}>
-          <Text style={{color:'#2C1E0F',fontWeight:'700',fontSize:12}}>DEV</Text>
+          style={styles.devShortcut}>
+          <Text style={styles.devShortcutText}>DEV</Text>
         </TouchableOpacity>
       )}
       {/* Top bar — runda 3D-knappar uppe till vänster */}
@@ -295,19 +309,28 @@ export default function MapScreen({lang, onLangChange, selectedCategories, onGoH
       <View style={styles.bottomBar}>
         <View style={styles.bottomStat}>
           <Text style={styles.bottomNum}>{score}</Text>
-          <Text style={styles.bottomLabel}>Poäng</Text>
+          <Text style={styles.bottomLabel}>{t(lang, 'score')}</Text>
         </View>
         <View style={styles.bottomDivider} />
         <View style={styles.bottomStat}>
           <Text style={styles.bottomNum}>{completedLocations}</Text>
-          <Text style={styles.bottomLabel}>Avklarade</Text>
+          <Text style={styles.bottomLabel}>{t(lang, 'completed')}</Text>
         </View>
         <View style={styles.bottomDivider} />
         <View style={styles.bottomStat}>
           <Text style={styles.bottomNum}>{filteredLocations.length - completedLocations}</Text>
-          <Text style={styles.bottomLabel}>Kvar</Text>
+          <Text style={styles.bottomLabel}>{t(lang, 'remaining')}</Text>
         </View>
       </View>
+
+      {freeLocations.length > 0 && (
+        <FreeQuestionsPanel
+          locations={freeLocations}
+          lang={lang}
+          completedIds={completedIds}
+          onSelect={loc => openLocation(loc, false)}
+        />
+      )}
 
       <QuizModal
         visible={modalVisible}
@@ -383,6 +406,21 @@ const styles = StyleSheet.create({
     fontFamily: 'MaterialSymbolsOutlined',
     fontSize: 24,
     color: '#2C1E0F',
+  },
+  devShortcut: {
+    position: 'absolute',
+    top: 160,
+    right: 12,
+    zIndex: 999,
+    backgroundColor: GOLD,
+    borderRadius: 8,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+  },
+  devShortcutText: {
+    color: '#2C1E0F',
+    fontWeight: '700',
+    fontSize: 12,
   },
 
   bottomBar: {
