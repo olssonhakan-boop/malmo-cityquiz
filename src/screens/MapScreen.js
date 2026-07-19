@@ -1,4 +1,4 @@
-import React, {useState, useEffect, useCallback} from 'react';
+import React, {useState, useEffect, useCallback, useRef} from 'react';
 import {
   View,
   Text,
@@ -40,9 +40,10 @@ function getMarkerSize(latitudeDelta) {
   return 42;
 }
 
-// Klustringslogik: slår ihop markörer som är nära varandra vid given zoom
+// Klustringslogik: slår ihop markörer som är nära varandra vid given zoom.
+// Använder haversine-avstånd i meter så longitud-skalningen hanteras korrekt.
 function clusterLocations(locations, latitudeDelta) {
-  const mergeDistance = latitudeDelta * 0.12;
+  const mergeDistance = latitudeDelta * 0.12 * 111000; // meters
   const used = new Set();
   const clusters = [];
 
@@ -52,9 +53,13 @@ function clusterLocations(locations, latitudeDelta) {
     used.add(i);
     for (let j = i + 1; j < locations.length; j++) {
       if (used.has(j)) continue;
-      const dLat = Math.abs(locations[i].latitude - locations[j].latitude);
-      const dLng = Math.abs(locations[i].longitude - locations[j].longitude);
-      if (dLat < mergeDistance && dLng < mergeDistance) {
+      const d = getDistance(
+        locations[i].latitude,
+        locations[i].longitude,
+        locations[j].latitude,
+        locations[j].longitude,
+      );
+      if (d < mergeDistance) {
         group.push(locations[j]);
         used.add(j);
       }
@@ -75,6 +80,7 @@ export default function MapScreen({lang, selectedCategories, onGoHome, onGoInfo,
   const [isOnLocation, setIsOnLocation] = useState(false);
   const [modalVisible, setModalVisible] = useState(false);
   const [latitudeDelta, setLatitudeDelta] = useState(0.04);
+  const mapRef = useRef(null);
 
   const {locations, loading, error, reload} = useLocations();
 
@@ -193,6 +199,24 @@ export default function MapScreen({lang, selectedCategories, onGoHome, onGoInfo,
     AsyncStorage.setItem(SCORE_KEY, String(newScore));
   }
 
+  function handleClusterPress(cluster) {
+    const lats = cluster.locations.map(l => l.latitude);
+    const lngs = cluster.locations.map(l => l.longitude);
+    const minLat = Math.min(...lats);
+    const maxLat = Math.max(...lats);
+    const minLng = Math.min(...lngs);
+    const maxLng = Math.max(...lngs);
+    const latDelta = Math.max(maxLat - minLat, 0.002) * 1.4;
+    const lngDelta = Math.max(maxLng - minLng, 0.002) * 1.4;
+
+    mapRef.current?.animateToRegion({
+      latitude: (minLat + maxLat) / 2,
+      longitude: (minLng + maxLng) / 2,
+      latitudeDelta: latDelta,
+      longitudeDelta: lngDelta,
+    }, 500);
+  }
+
   const completedLocations = filteredLocations.filter(loc =>
     isLocationComplete(loc, completedIds),
   ).length;
@@ -220,6 +244,7 @@ export default function MapScreen({lang, selectedCategories, onGoHome, onGoInfo,
   return (
     <SafeAreaView style={styles.container}>
       <MapView
+        ref={mapRef}
         style={styles.map}
         provider="google"
         initialRegion={{
@@ -242,7 +267,7 @@ export default function MapScreen({lang, selectedCategories, onGoHome, onGoInfo,
                   coordinate={{latitude: cluster.latitude, longitude: cluster.longitude}}
                   count={cluster.locations.length}
                   size={markerSize}
-                  onPress={() => {}}
+                  onPress={() => handleClusterPress(cluster)}
                 />
               );
             }

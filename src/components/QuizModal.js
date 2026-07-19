@@ -9,6 +9,7 @@ import {
   ImageBackground,
   Image,
   Dimensions,
+  useWindowDimensions,
 } from 'react-native';
 
 const RESULT_BG = require('../../assets/images/malmo4.jpg');
@@ -231,26 +232,87 @@ function SortOrder({question, lang, onCorrect, onWrong}) {
   );
 }
 
+function useImageSize(source) {
+  const [dim, setDim] = useState(null);
+
+  useEffect(() => {
+    if (!source) {
+      setDim(null);
+      return;
+    }
+    if (typeof source === 'number') {
+      const resolved = Image.resolveAssetSource(source);
+      setDim({width: resolved.width, height: resolved.height});
+    } else if (source.uri) {
+      Image.getSize(
+        source.uri,
+        (width, height) => setDim({width, height}),
+        () => setDim(null),
+      );
+    } else {
+      setDim(null);
+    }
+  }, [source]);
+
+  return dim;
+}
+
 // ─── Hitta-detalj ───────────────────────────────────────────────────────────────
 function FindDetail({question, lang, onCorrect, onWrong}) {
+  const {width: screenW} = useWindowDimensions();
+  const markerSize = screenW * 0.06;
+  const markerOffset = markerSize / 2;
+
   const [size, setSize] = useState({width: 0, height: 0});
   const [tap, setTap] = useState(null);
   const source = getQuestionImageSource(question, null);
+  const imgSize = useImageSize(source);
 
   if (!source) {
     return <Text style={styles.unsupportedText}>{t(lang, 'findDetailUnsupported')}</Text>;
   }
 
+  function imagePointFromEvent(locationX, locationY) {
+    const containerW = size.width;
+    const containerH = size.height;
+    if (!containerW || !containerH || !imgSize) return null;
+
+    const imgAspect = imgSize.width / imgSize.height;
+    const containerAspect = containerW / containerH;
+    let dispW, dispH, offsetX, offsetY;
+
+    if (containerAspect > imgAspect) {
+      dispH = containerH;
+      dispW = containerH * imgAspect;
+      offsetX = (containerW - dispW) / 2;
+      offsetY = 0;
+    } else {
+      dispW = containerW;
+      dispH = containerW / imgAspect;
+      offsetX = 0;
+      offsetY = (containerH - dispH) / 2;
+    }
+
+    const x = Math.min(Math.max(locationX - offsetX, 0), dispW);
+    const y = Math.min(Math.max(locationY - offsetY, 0), dispH);
+    return {
+      xPercent: (x / dispW) * 100,
+      yPercent: (y / dispH) * 100,
+      markerX: x + offsetX,
+      markerY: y + offsetY,
+    };
+  }
+
   function handleTap(event) {
-    if (!size.width || !size.height) return;
     const {locationX, locationY} = event.nativeEvent;
-    const xPercent = (locationX / size.width) * 100;
-    const yPercent = (locationY / size.height) * 100;
-    setTap({xPercent, yPercent});
+    const point = imagePointFromEvent(locationX, locationY);
+    if (!point) return;
+
+    setTap({x: point.markerX, y: point.markerY});
 
     const target = question.detailTargets.find(item => {
-      const dx = xPercent - item.xPercent;
-      const dy = yPercent - item.yPercent;
+      const dx = point.xPercent - item.xPercent;
+      const dy = point.yPercent - item.yPercent;
       return Math.sqrt(dx * dx + dy * dy) <= item.radiusPercent;
     });
 
@@ -279,7 +341,13 @@ function FindDetail({question, lang, onCorrect, onWrong}) {
           pointerEvents="none"
           style={[
             styles.findDetailTap,
-            {left: `${tap.xPercent}%`, top: `${tap.yPercent}%`},
+            {
+              width: markerSize,
+              height: markerSize,
+              borderRadius: markerSize / 2,
+              left: tap.x - markerOffset,
+              top: tap.y - markerOffset,
+            },
           ]}
         />
       )}
@@ -748,13 +816,9 @@ const styles = StyleSheet.create({
   },
   findDetailTap: {
     position: 'absolute',
-    width: wp(6),
-    height: wp(6),
-    borderRadius: wp(3),
     backgroundColor: 'rgba(231, 76, 60, 0.85)',
     borderWidth: 2,
     borderColor: '#fff',
-    transform: [{translateX: -wp(3)}, {translateY: -wp(3)}],
   },
   unsupportedText: {
     fontSize: fs(13),
