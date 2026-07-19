@@ -80,7 +80,9 @@ export default function MapScreen({lang, selectedCategories, onGoHome, onGoInfo,
   const [isOnLocation, setIsOnLocation] = useState(false);
   const [modalVisible, setModalVisible] = useState(false);
   const [latitudeDelta, setLatitudeDelta] = useState(0.04);
+  const [mapReady, setMapReady] = useState(false);
   const mapRef = useRef(null);
+  const hasCenteredOnUser = useRef(false);
 
   const {locations, loading, error, reload} = useLocations();
 
@@ -139,7 +141,7 @@ export default function MapScreen({lang, selectedCategories, onGoHome, onGoInfo,
         watchId = Geolocation.watchPosition(
           pos => setUserLocation(pos.coords),
           err => console.warn('GPS error:', err.message),
-          {enableHighAccuracy: false, distanceFilter: 10, timeout: 15000},
+          {enableHighAccuracy: true, distanceFilter: 10, timeout: 15000},
         );
       } catch (err) {
         console.warn('Permission error:', err);
@@ -188,16 +190,33 @@ export default function MapScreen({lang, selectedCategories, onGoHome, onGoInfo,
   }
 
   function handleCompleteQuestion(progressId) {
-    const newSet = new Set(completedIds);
-    newSet.add(progressId);
-    setCompletedIds(newSet);
-    saveProgress(newSet);
+    setCompletedIds(prev => {
+      const newSet = new Set(prev);
+      newSet.add(progressId);
+      saveProgress(newSet);
+      return newSet;
+    });
 
     const earned = isOnLocation ? BASE_POINTS * GPS_MULTIPLIER : BASE_POINTS;
-    const newScore = score + earned;
-    setScore(newScore);
-    AsyncStorage.setItem(SCORE_KEY, String(newScore));
+    setScore(prev => {
+      const newScore = prev + earned;
+      AsyncStorage.setItem(SCORE_KEY, String(newScore));
+      return newScore;
+    });
   }
+
+  // Zooma kartan till användarens position första gången GPS-fix tas emot.
+  useEffect(() => {
+    if (mapReady && userLocation && !hasCenteredOnUser.current) {
+      hasCenteredOnUser.current = true;
+      mapRef.current?.animateToRegion({
+        latitude: userLocation.latitude,
+        longitude: userLocation.longitude,
+        latitudeDelta: 0.01,
+        longitudeDelta: 0.01,
+      }, 800);
+    }
+  }, [mapReady, userLocation]);
 
   function handleClusterPress(cluster) {
     const lats = cluster.locations.map(l => l.latitude);
@@ -254,6 +273,7 @@ export default function MapScreen({lang, selectedCategories, onGoHome, onGoInfo,
         }}
         showsUserLocation={locationGranted}
         showsMyLocationButton={false}
+        onMapReady={() => setMapReady(true)}
         onRegionChangeComplete={region => setLatitudeDelta(region.latitudeDelta)}>
         {(() => {
           const markerSize = getMarkerSize(latitudeDelta);
