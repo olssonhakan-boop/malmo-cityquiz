@@ -106,10 +106,15 @@ export default function MapScreen({lang, onLangChange, selectedCategories, onGoH
         AsyncStorage.getItem(SCORE_KEY),
       ]);
       if (progressVal) setCompletedIds(new Set(JSON.parse(progressVal)));
-      if (scoreVal) setScore(parseInt(scoreVal, 10));
+      if (scoreVal) setScore(parseScore(scoreVal));
     }
     loadStored();
   }, []);
+
+  function parseScore(value) {
+    const parsed = parseInt(value, 10);
+    return Number.isNaN(parsed) ? 0 : parsed;
+  }
 
   const saveProgress = useCallback(newSet => {
     AsyncStorage.setItem(PROGRESS_KEY, JSON.stringify([...newSet]));
@@ -150,7 +155,7 @@ export default function MapScreen({lang, onLangChange, selectedCategories, onGoH
       clearTimeout(timer);
       if (watchId !== null) Geolocation.clearWatch(watchId);
     };
-  }, []);
+  }, [lang]);
 
   function getMarkerStatus(loc) {
     if (isLocationComplete(loc, completedIds)) return 'completed';
