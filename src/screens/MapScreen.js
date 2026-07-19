@@ -1,4 +1,4 @@
-import React, {useState, useEffect, useRef, useCallback} from 'react';
+import React, {useState, useEffect, useCallback} from 'react';
 import {
   View,
   Text,
@@ -18,10 +18,9 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import {getDistance, UNLOCK_RADIUS, NEARBY_RADIUS} from '../utils/geo';
 import {t} from '../utils/i18n';
-import {useLocations, isLocationComplete, makeProgressId} from '../hooks/useLocations';
+import {useLocations, isLocationComplete} from '../hooks/useLocations';
 import QuizModal from '../components/QuizModal';
 import FreeQuestionsPanel from '../components/FreeQuestionsPanel';
-import LanguagePicker from '../components/LanguagePicker';
 import QuizMarker from '../components/QuizMarker';
 import ClusterMarker from '../components/ClusterMarker';
 
@@ -67,14 +66,7 @@ function clusterLocations(locations, latitudeDelta) {
   return clusters;
 }
 
-// Döljer Googles POI-lager men behåller vägar, stadsdelar och landmärken
-const CUSTOM_MAP_STYLE = [
-  {featureType: 'poi', elementType: 'labels', stylers: [{visibility: 'off'}]},
-  {featureType: 'poi', elementType: 'geometry', stylers: [{visibility: 'off'}]},
-  {featureType: 'transit', elementType: 'labels.icon', stylers: [{visibility: 'off'}]},
-];
-
-export default function MapScreen({lang, onLangChange, selectedCategories, onGoHome, onGoInfo, soundEnabled}) {
+export default function MapScreen({lang, selectedCategories, onGoHome, onGoInfo, soundEnabled}) {
   const [userLocation, setUserLocation] = useState(null);
   const [locationGranted, setLocationGranted] = useState(false);
   const [completedIds, setCompletedIds] = useState(new Set());
@@ -83,7 +75,6 @@ export default function MapScreen({lang, onLangChange, selectedCategories, onGoH
   const [isOnLocation, setIsOnLocation] = useState(false);
   const [modalVisible, setModalVisible] = useState(false);
   const [latitudeDelta, setLatitudeDelta] = useState(0.04);
-  const mapRef = useRef(null);
 
   const {locations, loading, error, reload} = useLocations();
 
@@ -106,10 +97,15 @@ export default function MapScreen({lang, onLangChange, selectedCategories, onGoH
         AsyncStorage.getItem(SCORE_KEY),
       ]);
       if (progressVal) setCompletedIds(new Set(JSON.parse(progressVal)));
-      if (scoreVal) setScore(parseInt(scoreVal, 10));
+      if (scoreVal) setScore(parseScore(scoreVal));
     }
     loadStored();
   }, []);
+
+  function parseScore(value) {
+    const parsed = parseInt(value, 10);
+    return Number.isNaN(parsed) ? 0 : parsed;
+  }
 
   const saveProgress = useCallback(newSet => {
     AsyncStorage.setItem(PROGRESS_KEY, JSON.stringify([...newSet]));
@@ -150,7 +146,7 @@ export default function MapScreen({lang, onLangChange, selectedCategories, onGoH
       clearTimeout(timer);
       if (watchId !== null) Geolocation.clearWatch(watchId);
     };
-  }, []);
+  }, [lang]);
 
   function getMarkerStatus(loc) {
     if (isLocationComplete(loc, completedIds)) return 'completed';
@@ -197,10 +193,6 @@ export default function MapScreen({lang, onLangChange, selectedCategories, onGoH
     AsyncStorage.setItem(SCORE_KEY, String(newScore));
   }
 
-  const totalQuestions = filteredLocations.reduce(
-    (sum, loc) => sum + loc.questions.length,
-    0,
-  );
   const completedLocations = filteredLocations.filter(loc =>
     isLocationComplete(loc, completedIds),
   ).length;
@@ -228,7 +220,6 @@ export default function MapScreen({lang, onLangChange, selectedCategories, onGoH
   return (
     <SafeAreaView style={styles.container}>
       <MapView
-        ref={mapRef}
         style={styles.map}
         provider="google"
         initialRegion={{
@@ -273,10 +264,8 @@ export default function MapScreen({lang, onLangChange, selectedCategories, onGoH
       {SHOW_DEV_SHORTCUT && gpsLocations.length > 0 && (
         <TouchableOpacity
           onPress={() => handleMarkerPress(gpsLocations[0])}
-          style={{position:'absolute',top:160,right:12,zIndex:999,
-            backgroundColor:'#C8A840',borderRadius:8,
-            paddingHorizontal:10,paddingVertical:6}}>
-          <Text style={{color:'#2C1E0F',fontWeight:'700',fontSize:12}}>DEV</Text>
+          style={styles.devShortcut}>
+          <Text style={styles.devShortcutText}>DEV</Text>
         </TouchableOpacity>
       )}
       {/* Top bar — runda 3D-knappar uppe till vänster */}
@@ -295,19 +284,28 @@ export default function MapScreen({lang, onLangChange, selectedCategories, onGoH
       <View style={styles.bottomBar}>
         <View style={styles.bottomStat}>
           <Text style={styles.bottomNum}>{score}</Text>
-          <Text style={styles.bottomLabel}>Poäng</Text>
+          <Text style={styles.bottomLabel}>{t(lang, 'score')}</Text>
         </View>
         <View style={styles.bottomDivider} />
         <View style={styles.bottomStat}>
           <Text style={styles.bottomNum}>{completedLocations}</Text>
-          <Text style={styles.bottomLabel}>Avklarade</Text>
+          <Text style={styles.bottomLabel}>{t(lang, 'completed')}</Text>
         </View>
         <View style={styles.bottomDivider} />
         <View style={styles.bottomStat}>
           <Text style={styles.bottomNum}>{filteredLocations.length - completedLocations}</Text>
-          <Text style={styles.bottomLabel}>Kvar</Text>
+          <Text style={styles.bottomLabel}>{t(lang, 'remaining')}</Text>
         </View>
       </View>
+
+      {freeLocations.length > 0 && (
+        <FreeQuestionsPanel
+          locations={freeLocations}
+          lang={lang}
+          completedIds={completedIds}
+          onSelect={loc => openLocation(loc, false)}
+        />
+      )}
 
       <QuizModal
         visible={modalVisible}
@@ -383,6 +381,21 @@ const styles = StyleSheet.create({
     fontFamily: 'MaterialSymbolsOutlined',
     fontSize: 24,
     color: '#2C1E0F',
+  },
+  devShortcut: {
+    position: 'absolute',
+    top: 160,
+    right: 12,
+    zIndex: 999,
+    backgroundColor: GOLD,
+    borderRadius: 8,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+  },
+  devShortcutText: {
+    color: '#2C1E0F',
+    fontWeight: '700',
+    fontSize: 12,
   },
 
   bottomBar: {

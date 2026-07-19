@@ -1,4 +1,4 @@
-import React from 'react';
+import React, {useMemo} from 'react';
 import {
   View,
   Text,
@@ -9,23 +9,28 @@ import {
   SafeAreaView,
   useWindowDimensions,
 } from 'react-native';
-import {t} from '../utils/i18n';
+import {t, categoryLabel} from '../utils/i18n';
+import {useCategories} from '../hooks/useCategories';
 
 const BG_IMAGE = require('../assets/quizbg.jpg');
 const GOLD = '#C8A840';
 const CARD_BG = 'rgba(44,30,15,0.82)';
 
-const ICON_KANDISAR = String.fromCodePoint(0xf0d3);
-const ICON_HISTORIA = String.fromCodePoint(0xea3e);
-const ICON_PLATSER  = String.fromCodePoint(0xf200);
-// Faktiska statusar på kartan: kategorimarkör → pulserar (nearby) → grön check (avklarad)
-const ICON_MARKER   = String.fromCodePoint(0xe0c8); // location_on — standard markör
-const ICON_NEARBY   = String.fromCodePoint(0xe0c8); // samma men pulserar i appen
-const ICON_DONE     = String.fromCodePoint(0xe86c); // check_circle — avklarad
+const ICON_MARKER = String.fromCodePoint(0xe0c8); // location_on
+const ICON_NEARBY = String.fromCodePoint(0xe0c8); // location_on
+const ICON_DONE   = String.fromCodePoint(0xe86c); // check_circle
 
-export default function InfoScreen({lang, onStart}) {
+const DEFAULT_CATEGORIES = ['historia', 'kuriosa', 'arkitektur'];
+
+export default function InfoScreen({lang, categories, onStart}) {
   const {width, height} = useWindowDimensions();
   const s = makeStyles(width, height);
+  const {getCategoryConfig} = useCategories();
+
+  const cats = useMemo(
+    () => (categories?.length ? categories : DEFAULT_CATEGORIES),
+    [categories],
+  );
 
   return (
     <View style={s.root}>
@@ -40,32 +45,22 @@ export default function InfoScreen({lang, onStart}) {
           {/* Kategori-ikoner */}
           <View style={s.card}>
             <View style={s.catRow}>
-              <View style={s.catItem}>
-                <View style={[s.catIcon, {backgroundColor: '#5B4A9A'}]}>
-                  <Text style={s.iconText}>{ICON_KANDISAR}</Text>
-                </View>
-                <Text style={s.catLabel}>{t(lang, 'infoCatKandisar')}</Text>
-                <Text style={s.catSub}>{t(lang, 'infoCatKandisarSub')}</Text>
-              </View>
-              <View style={s.catItem}>
-                <View style={[s.catIcon, {backgroundColor: '#2D6A3F'}]}>
-                  <Text style={s.iconText}>{ICON_HISTORIA}</Text>
-                </View>
-                <Text style={s.catLabel}>{t(lang, 'infoCatHistoria')}</Text>
-                <Text style={s.catSub}>{t(lang, 'infoCatHistoriaSub')}</Text>
-              </View>
-              <View style={s.catItem}>
-                <View style={[s.catIcon, {backgroundColor: '#1A3A6B'}]}>
-                  <Text style={s.iconText}>{ICON_PLATSER}</Text>
-                </View>
-                <Text style={s.catLabel}>{t(lang, 'infoCatPlatser')}</Text>
-                <Text style={s.catSub}>{t(lang, 'infoCatPlatserSub')}</Text>
-              </View>
+              {cats.map(cat => {
+                const cfg = getCategoryConfig(cat);
+                return (
+                  <View key={cat} style={s.catItem}>
+                    <View style={[s.catIcon, {backgroundColor: cfg.color}]}>
+                      <Text style={s.iconText}>{cfg.icon}</Text>
+                    </View>
+                    <Text style={s.catLabel}>{categoryLabel(lang, cat)}</Text>
+                  </View>
+                );
+              })}
             </View>
             <Text style={s.cardDesc}>{t(lang, 'infoCatDesc')}</Text>
           </View>
 
-          {/* Markör-statusar — speglar faktisk kartlogik */}
+          {/* Markör-statusar */}
           <View style={s.card}>
             <Text style={s.cardTitle}>{t(lang, 'infoProximityTitle')}</Text>
             <View style={s.markerFlow}>
@@ -77,7 +72,7 @@ export default function InfoScreen({lang, onStart}) {
               </View>
               <Text style={s.arrow}>→</Text>
               <View style={s.markerStep}>
-                <View style={[s.markerDot, {backgroundColor: '#E6C84A'}]}>
+                <View style={[s.markerDot, {backgroundColor: GOLD}]}>
                   <Text style={s.markerIcon}>{ICON_NEARBY}</Text>
                 </View>
                 <Text style={[s.markerLabel, {color: GOLD}]}>{t(lang, 'infoProximityNear')}</Text>
@@ -91,13 +86,9 @@ export default function InfoScreen({lang, onStart}) {
               </View>
             </View>
             <Text style={s.cardDesc}>
-              {t(lang, 'infoProximityDescBold') ? (
-                <>
-                  {lang === 'sv' ? 'Svara rätt på plats och få ' : lang === 'en' ? 'Answer correctly on location and earn ' : 'Beantworte Fragen vor Ort und erhalte '}
-                  <Text style={s.highlight}>{t(lang, 'infoProximityDescBold')}</Text>
-                  {lang === 'sv' ? ' — det lönar sig att röra på benen!' : lang === 'en' ? ' — it pays to get moving!' : ' — es lohnt sich, loszugehen!'}
-                </>
-              ) : null}
+              {lang === 'sv' ? 'Svara rätt på plats och få ' : lang === 'en' ? 'Answer correctly on location and earn ' : 'Beantworte Fragen vor Ort und erhalte '}
+              <Text style={s.highlight}>{t(lang, 'infoProximityDescBold')}</Text>
+              {lang === 'sv' ? ' — det lönar sig att röra på benen!' : lang === 'en' ? ' — it pays to get moving!' : ' — es lohnt sich, loszugehen!'}
             </Text>
           </View>
 
@@ -185,11 +176,14 @@ function makeStyles(width, height) {
 
     catRow: {
       flexDirection: 'row',
-      justifyContent: 'space-around',
+      flexWrap: 'wrap',
+      justifyContent: 'center',
+      gap: wp(4),
     },
     catItem: {
       alignItems: 'center',
       gap: hp(0.6),
+      width: wp(22),
     },
     catIcon: {
       width: wp(12),
@@ -207,12 +201,7 @@ function makeStyles(width, height) {
       fontSize: fs(12),
       color: '#fff',
       fontWeight: '700',
-    },
-    catSub: {
-      fontSize: fs(12),
-      color: 'rgba(255,255,255,0.70)',
       textAlign: 'center',
-      lineHeight: fs(12) * 1.4,
     },
 
     markerFlow: {
