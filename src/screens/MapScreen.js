@@ -9,6 +9,7 @@ import {
   SafeAreaView,
   StatusBar,
   PermissionsAndroid,
+  Animated,
 } from 'react-native';
 
 const STATUS_BAR_H = StatusBar.currentHeight ?? 24;
@@ -81,8 +82,21 @@ export default function MapScreen({lang, selectedCategories, onGoHome, onGoInfo,
   const [modalVisible, setModalVisible] = useState(false);
   const [latitudeDelta, setLatitudeDelta] = useState(0.04);
   const [mapReady, setMapReady] = useState(false);
+  const [toast, setToast] = useState({visible: false, message: '', points: 0});
   const mapRef = useRef(null);
   const hasCenteredOnUser = useRef(false);
+  const lastEarned = useRef(0);
+  const showToastOnClose = useRef(false);
+  const toastAnim = useRef(new Animated.Value(0)).current;
+  const toastShowTimer = useRef(null);
+  const toastHideTimer = useRef(null);
+
+  useEffect(() => {
+    return () => {
+      if (toastShowTimer.current) { clearTimeout(toastShowTimer.current); }
+      if (toastHideTimer.current) { clearTimeout(toastHideTimer.current); }
+    };
+  }, []);
 
   const {locations, loading, error, reload} = useLocations();
 
@@ -198,11 +212,46 @@ export default function MapScreen({lang, selectedCategories, onGoHome, onGoInfo,
     });
 
     const earned = isOnLocation ? BASE_POINTS * GPS_MULTIPLIER : BASE_POINTS;
+    lastEarned.current = earned;
+    showToastOnClose.current = true;
     setScore(prev => {
       const newScore = prev + earned;
       AsyncStorage.setItem(SCORE_KEY, String(newScore));
       return newScore;
     });
+  }
+
+  function showToast(earned) {
+    const message = earned === BASE_POINTS * GPS_MULTIPLIER
+      ? `+${earned} ${t(lang, 'pointsEarned')} — ${t(lang, 'gpsBonus')}`
+      : `+${earned} ${t(lang, 'pointsEarned')}`;
+    setToast({visible: true, message, points: earned});
+    Animated.timing(toastAnim, {
+      toValue: 1,
+      duration: 300,
+      useNativeDriver: true,
+    }).start();
+    if (toastHideTimer.current) { clearTimeout(toastHideTimer.current); }
+    toastHideTimer.current = setTimeout(() => {
+      Animated.timing(toastAnim, {
+        toValue: 0,
+        duration: 300,
+        useNativeDriver: true,
+      }).start(() => setToast({visible: false, message: '', points: 0}));
+    }, 2500);
+  }
+
+  function handleCloseModal() {
+    setModalVisible(false);
+    setSelectedLocation(null);
+    if (showToastOnClose.current && lastEarned.current > 0) {
+      if (toastShowTimer.current) { clearTimeout(toastShowTimer.current); }
+      toastShowTimer.current = setTimeout(() => {
+        showToast(lastEarned.current);
+        lastEarned.current = 0;
+        showToastOnClose.current = false;
+      }, 350);
+    }
   }
 
   // Zooma kartan till användarens position första gången GPS-fix tas emot.
@@ -358,13 +407,29 @@ export default function MapScreen({lang, selectedCategories, onGoHome, onGoInfo,
         lang={lang}
         completedIds={completedIds}
         isOnLocation={isOnLocation}
-        onClose={() => {
-          setModalVisible(false);
-          setSelectedLocation(null);
-        }}
+        onClose={handleCloseModal}
         onCompleteQuestion={handleCompleteQuestion}
         soundEnabled={soundEnabled}
       />
+
+      {toast.visible && (
+        <Animated.View
+          style={[
+            styles.toast,
+            toast.points === BASE_POINTS * GPS_MULTIPLIER ? styles.toastGps : null,
+            {
+              opacity: toastAnim,
+              transform: [{
+                translateY: toastAnim.interpolate({
+                  inputRange: [0, 1],
+                  outputRange: [-24, 0],
+                }),
+              }],
+            },
+          ]}>
+          <Text style={styles.toastText}>{toast.message}</Text>
+        </Animated.View>
+      )}
     </SafeAreaView>
   );
 }
@@ -464,5 +529,31 @@ const styles = StyleSheet.create({
     width: 1,
     backgroundColor: 'rgba(255,255,255,0.15)',
     marginVertical: 4,
+  },
+
+  toast: {
+    position: 'absolute',
+    top: STATUS_BAR_H + 50,
+    left: 24,
+    right: 24,
+    backgroundColor: CARD_BG,
+    borderRadius: 12,
+    paddingVertical: 14,
+    paddingHorizontal: 18,
+    alignItems: 'center',
+    borderWidth: 1.5,
+    borderColor: 'rgba(255,255,255,0.2)',
+    elevation: 10,
+    zIndex: 999,
+  },
+  toastGps: {
+    borderColor: GOLD,
+    backgroundColor: 'rgba(44,30,15,0.95)',
+  },
+  toastText: {
+    color: '#fff',
+    fontSize: 16,
+    fontWeight: '800',
+    textAlign: 'center',
   },
 });

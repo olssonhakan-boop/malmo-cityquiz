@@ -356,7 +356,7 @@ function FindDetail({question, lang, onCorrect, onWrong}) {
 }
 
 // ─── Resultat-sektion (efter svar) ─────────────────────────────────────────────
-function ResultArea({feedback, correctAnswer, selectedAnswer, points, streak, iconScale, scoreScale, lang}) {
+function ResultArea({feedback, correctAnswer, selectedAnswer, points, streak, iconScale, scoreScale, lang, isOnLocation}) {
   const isCorrect = feedback === 'correct';
   return (
     <View style={styles.resultArea}>
@@ -369,15 +369,21 @@ function ResultArea({feedback, correctAnswer, selectedAnswer, points, streak, ic
         <Text style={styles.resultCircleText}>{isCorrect ? '✓' : '✗'}</Text>
       </Animated.View>
 
-      <Text style={[styles.resultLabel, {color: isCorrect ? GREEN : RED}]}>
+      <Text style={[styles.resultLabel, {color: isCorrect ? (isOnLocation ? GOLD : GREEN) : RED}]}>
         {isCorrect ? t(lang, 'sofaCorrect') : t(lang, 'sofaWrong')}
       </Text>
 
       {isCorrect && (
         <Animated.View style={[styles.scoreWrap, {transform: [{scale: scoreScale}]}]}>
-          <Text style={styles.scoreNum}>+{points}</Text>
-          <Text style={styles.scoreLabel}>{t(lang, 'score').toUpperCase()}</Text>
+          <Text style={[styles.scoreNum, isOnLocation && styles.scoreNumGps]}>+{points}</Text>
+          <Text style={[styles.scoreLabel, isOnLocation && styles.scoreLabelGps]}>{t(lang, 'score').toUpperCase()}</Text>
         </Animated.View>
+      )}
+
+      {isCorrect && isOnLocation && (
+        <View style={styles.gpsBonusBadge}>
+          <Text style={styles.gpsBonusText}>{t(lang, 'gpsBonus')}</Text>
+        </View>
       )}
 
       {isCorrect && streak >= 2 && (
@@ -491,7 +497,7 @@ export default function QuizModal({
   }
 
   function handleCorrect(correctText) {
-    flash(GREEN);
+    flash(isOnLocation ? GOLD : GREEN);
     setFeedback('correct');
     setCorrectAnswer(correctText || '');
     setStreak(s => s + 1);
@@ -650,6 +656,7 @@ export default function QuizModal({
                 iconScale={iconScale}
                 scoreScale={scoreScale}
                 lang={lang}
+                isOnLocation={isOnLocation}
               />
             )}
 
@@ -934,6 +941,29 @@ const styles = StyleSheet.create({
     color: GOLD,
     letterSpacing: 2.5,
     marginTop: -4,
+  },
+  scoreNumGps: {
+    textShadowColor: 'rgba(200,168,64,0.75)',
+    textShadowOffset: {width: 0, height: 0},
+    textShadowRadius: 18,
+  },
+  scoreLabelGps: {
+    textShadowColor: 'rgba(200,168,64,0.55)',
+    textShadowOffset: {width: 0, height: 0},
+    textShadowRadius: 10,
+  },
+  gpsBonusBadge: {
+    backgroundColor: GOLD,
+    borderRadius: wp(3),
+    paddingHorizontal: wp(4),
+    paddingVertical: hp(0.6),
+    marginBottom: hp(1.2),
+    elevation: 3,
+  },
+  gpsBonusText: {
+    fontSize: fs(13),
+    fontWeight: '800',
+    color: '#2C1E0F',
   },
 
   streakBadge: {
