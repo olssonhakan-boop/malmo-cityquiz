@@ -1,0 +1,165 @@
+jest.mock('@react-native-async-storage/async-storage', () => ({
+  __esModule: true,
+  default: {
+    getItem: jest.fn(),
+    setItem: jest.fn(),
+    removeItem: jest.fn(),
+    multiGet: jest.fn(),
+  },
+}));
+
+jest.mock('react-native-sound-player', () => ({
+  __esModule: true,
+  default: {
+    playSoundFile: jest.fn(),
+    addEventListener: jest.fn(() => ({remove: jest.fn()})),
+    playUrl: jest.fn(),
+  },
+}));
+
+jest.mock('react-native-haptic-feedback', () => ({
+  __esModule: true,
+  default: {trigger: jest.fn()},
+  HapticFeedbackTypes: {
+    notificationSuccess: 'notificationSuccess',
+    notificationError: 'notificationError',
+    impactLight: 'impactLight',
+  },
+}));
+
+jest.mock('../src/utils/questionImages', () => ({
+  __esModule: true,
+  default: {},
+}));
+
+jest.mock('../src/utils/sound', () => ({
+  playClick: jest.fn(),
+  playCorrect: jest.fn(),
+  playWrong: jest.fn(),
+  playSuccess: jest.fn(),
+  initSounds: jest.fn(),
+}));
+
+import React from 'react';
+import TestRenderer, {act} from 'react-test-renderer';
+import {TouchableOpacity, Text} from 'react-native';
+import QuizModal from '../src/components/QuizModal';
+import {playCorrect, playWrong} from '../src/utils/sound';
+
+function makeLocation(overrides = {}) {
+  return {
+    id: 'loc1',
+    title: {sv: 'Testplats'},
+    latitude: 55.605,
+    longitude: 13.0038,
+    category: 'historia',
+    questions: [
+      {
+        id: 'q1',
+        type: 'multiple-choice',
+        prompt: {sv: 'Vad heter torget?'},
+        options: [
+          {id: 'a', label: {sv: 'Stortorget'}},
+          {id: 'b', label: {sv: 'Lilla torg'}},
+        ],
+        correctOptionId: 'a',
+        fact: {sv: 'Sant!'},
+      },
+    ],
+    ...overrides,
+  };
+}
+
+function renderModal(props = {}) {
+  let renderer;
+  act(() => {
+    renderer = TestRenderer.create(
+      <QuizModal
+        visible
+        location={makeLocation()}
+        lang="sv"
+        completedIds={new Set()}
+        isOnLocation={false}
+        onClose={jest.fn()}
+        onCompleteQuestion={jest.fn()}
+        soundEnabled
+        {...props}
+      />,
+    );
+  });
+  return renderer.root;
+}
+
+function getAllText(root) {
+  return root.findAllByType(Text).map(n => {
+    const c = n.props.children;
+    if (Array.isArray(c)) { return c.filter(Boolean).map(String).join(''); }
+    return String(c);
+  });
+}
+
+function pressButton(root, text) {
+  const buttons = root.findAllByType(TouchableOpacity);
+  for (const btn of buttons) {
+    const label = getAllText(btn).join('');
+    if (label === text && btn.props.onPress) {
+      act(() => btn.props.onPress());
+      return true;
+    }
+  }
+  return false;
+}
+
+describe('QuizModal', () => {
+  beforeEach(() => {
+    jest.useFakeTimers();
+    jest.clearAllMocks();
+  });
+
+  afterEach(() => {
+    act(() => {
+      jest.runAllTimers();
+    });
+    jest.useRealTimers();
+  });
+
+  test('plays correct sound and calls onCompleteQuestion when answering right', () => {
+    const onComplete = jest.fn();
+    const root = renderModal({onCompleteQuestion: onComplete});
+
+    expect(pressButton(root, 'Stortorget')).toBe(true);
+    expect(onComplete).toHaveBeenCalledWith('loc1:q1');
+    expect(playCorrect).toHaveBeenCalled();
+  });
+
+  test('shows 30 points and GPS bonus badge when answered correctly on location', () => {
+    const root = renderModal({isOnLocation: true});
+
+    pressButton(root, 'Stortorget');
+    act(() => jest.runAllTimers());
+
+    const texts = getAllText(root);
+    expect(texts).toContain('+30');
+    expect(texts).toContain('GPS-bonus! 3× poäng');
+  });
+
+  test('shows 10 points and no GPS badge when answered correctly off location', () => {
+    const root = renderModal({isOnLocation: false});
+
+    pressButton(root, 'Stortorget');
+    act(() => jest.runAllTimers());
+
+    const texts = getAllText(root);
+    expect(texts).toContain('+10');
+    expect(texts).not.toContain('GPS-bonus! 3× poäng');
+  });
+
+  test('plays wrong sound on incorrect answer', () => {
+    const root = renderModal();
+
+    pressButton(root, 'Lilla torg');
+    act(() => jest.runAllTimers());
+
+    expect(playWrong).toHaveBeenCalled();
+  });
+});
