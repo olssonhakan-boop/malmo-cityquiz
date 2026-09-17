@@ -14,7 +14,6 @@ const HAPTIC_KEY = 'malmo_haptic_enabled';
 export default function App() {
   const [screen, setScreen] = useState('home');
   const [selectedCategories, setSelectedCategories] = useState([]);
-  const [quizMode, setQuizMode] = useState(null); // 'map' | 'sofa'
   const [lang, setLang] = useState('sv');
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [hapticEnabled, setHapticEnabled] = useState(true);
@@ -42,7 +41,6 @@ export default function App() {
   }
 
   function handleSelectStart({mode, categories}) {
-    setQuizMode(mode);
     setSelectedCategories(categories);
     if (mode === 'map') setScreen('category');
     else setScreen('sofa');

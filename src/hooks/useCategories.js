@@ -10,7 +10,7 @@ const LOCAL_CATEGORIES = require('../../categories.json');
 const FALLBACK_COLOR = '#607D8B';
 const FALLBACK_CODEPOINT = 'e0b0'; // location_on
 
-function parseCategories(raw) {
+export function parseCategories(raw) {
   const result = {};
   for (const [key, val] of Object.entries(raw)) {
     result[key] = {

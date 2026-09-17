@@ -9,6 +9,7 @@ import {
   ImageBackground,
   Image,
   Dimensions,
+  useWindowDimensions,
 } from 'react-native';
 
 const RESULT_BG = require('../../assets/images/malmo4.jpg');
@@ -36,7 +37,7 @@ const fs = size => Math.round(size * (SW / 390));
 function hashString(value) {
   let hash = 0;
   for (let i = 0; i < value.length; i++) {
-    hash = (hash * 31 + value.charCodeAt(i)) >>> 0;
+    hash = ((hash * 31 + value.charCodeAt(i)) % 0x100000000 + 0x100000000) % 0x100000000;
   }
   return hash;
 }
@@ -52,6 +53,18 @@ function shuffledItems(questionId, items) {
 function loc(obj, lang) {
   if (!obj) return '';
   return obj[lang] || obj.sv || '';
+}
+
+function getQuestionImageSource(question, location) {
+  const assetId = question.imageAssetId ?? location?.imageAssetId;
+  const uri = question.imageUri ?? location?.imageUri;
+  if (assetId && QUESTION_IMAGES[assetId]) {
+    return QUESTION_IMAGES[assetId];
+  }
+  if (uri) {
+    return {uri};
+  }
+  return null;
 }
 
 // ─── Flash-overlay ────────────────────────────────────────────────────────────
@@ -149,14 +162,25 @@ function SortOrder({question, lang, onCorrect, onWrong}) {
   const [picked,    setPicked]    = useState([]);
   const [confirmed, setConfirmed] = useState(false);
 
+  function labelFor(id) {
+    const item = question.items.find(i => i.id === id);
+    return loc(item?.label, lang);
+  }
+
   function handlePick(itemId) {
     if (confirmed || picked.includes(itemId)) return;
     const next = [...picked, itemId];
     setPicked(next);
     if (next.length === question.items.length) {
       setConfirmed(true);
-      const correct = next.every((id, i) => id === question.correctOrderIds[i]);
-      correct ? onCorrect('') : onWrong('');
+      const isCorrect = next.every((id, i) => id === question.correctOrderIds[i]);
+      const userOrder = next.map(labelFor).join(' → ');
+      const correctOrder = question.correctOrderIds.map(labelFor).join(' → ');
+      if (isCorrect) {
+        onCorrect(correctOrder);
+      } else {
+        onWrong(userOrder, correctOrder);
+      }
     }
   }
 
@@ -196,7 +220,7 @@ function SortOrder({question, lang, onCorrect, onWrong}) {
             <Text
               style={[
                 styles.sortItemText,
-                (state === 'correct' || state === 'wrong') && {color: '#fff'},
+                (state === 'correct' || state === 'wrong') && styles.sortItemTextActive,
               ]}
               numberOfLines={2}>
               {loc(item.label, lang)}
@@ -208,8 +232,131 @@ function SortOrder({question, lang, onCorrect, onWrong}) {
   );
 }
 
-// ─── Resultat-sektion (efter svar, ej sortera) ────────────────────────────────
-function ResultArea({feedback, correctAnswer, selectedAnswer, points, streak, iconScale, scoreScale, lang}) {
+function useImageSize(source) {
+  const [dim, setDim] = useState(null);
+
+  useEffect(() => {
+    if (!source) {
+      setDim(null);
+      return;
+    }
+    if (typeof source === 'number') {
+      const resolved = Image.resolveAssetSource(source);
+      setDim({width: resolved.width, height: resolved.height});
+    } else if (source.uri) {
+      Image.getSize(
+        source.uri,
+        (width, height) => setDim({width, height}),
+        () => setDim(null),
+      );
+    } else {
+      setDim(null);
+    }
+  }, [source]);
+
+  return dim;
+}
+
+// ─── Hitta-detalj ───────────────────────────────────────────────────────────────
+function FindDetail({question, lang, onCorrect, onWrong}) {
+  const {width: screenW} = useWindowDimensions();
+  const markerSize = screenW * 0.06;
+  const markerOffset = markerSize / 2;
+
+  const [size, setSize] = useState({width: 0, height: 0});
+  const [tap, setTap] = useState(null);
+  const source = getQuestionImageSource(question, null);
+  const imgSize = useImageSize(source);
+
+  if (!source) {
+    return <Text style={styles.unsupportedText}>{t(lang, 'findDetailUnsupported')}</Text>;
+  }
+
+  function imagePointFromEvent(locationX, locationY) {
+    const containerW = size.width;
+    const containerH = size.height;
+    if (!containerW || !containerH || !imgSize) return null;
+
+    const imgAspect = imgSize.width / imgSize.height;
+    const containerAspect = containerW / containerH;
+    let dispW, dispH, offsetX, offsetY;
+
+    if (containerAspect > imgAspect) {
+      dispH = containerH;
+      dispW = containerH * imgAspect;
+      offsetX = (containerW - dispW) / 2;
+      offsetY = 0;
+    } else {
+      dispW = containerW;
+      dispH = containerW / imgAspect;
+      offsetX = 0;
+      offsetY = (containerH - dispH) / 2;
+    }
+
+    const x = Math.min(Math.max(locationX - offsetX, 0), dispW);
+    const y = Math.min(Math.max(locationY - offsetY, 0), dispH);
+    return {
+      xPercent: (x / dispW) * 100,
+      yPercent: (y / dispH) * 100,
+      markerX: x + offsetX,
+      markerY: y + offsetY,
+    };
+  }
+
+  function handleTap(event) {
+    const {locationX, locationY} = event.nativeEvent;
+    const point = imagePointFromEvent(locationX, locationY);
+    if (!point) return;
+
+    setTap({x: point.markerX, y: point.markerY});
+
+    const target = question.detailTargets.find(item => {
+      const dx = point.xPercent - item.xPercent;
+      const dy = point.yPercent - item.yPercent;
+      return Math.sqrt(dx * dx + dy * dy) <= item.radiusPercent;
+    });
+
+    if (target?.id === question.correctTargetId) {
+      onCorrect(loc({sv: 'Rätt ställe', en: 'Right spot', de: 'Richtige Stelle'}, lang));
+    } else {
+      onWrong(
+        loc({sv: 'Din markering', en: 'Your mark', de: 'Deine Markierung'}, lang),
+        loc({sv: 'Rätt ställe', en: 'Right spot', de: 'Richtige Stelle'}, lang),
+      );
+    }
+  }
+
+  return (
+    <View
+      style={styles.findDetailWrap}
+      onLayout={event => {
+        const {width, height} = event.nativeEvent.layout;
+        setSize({width, height});
+      }}
+      onStartShouldSetResponder={() => true}
+      onResponderRelease={handleTap}>
+      <Image source={source} style={styles.findDetailImage} resizeMode="contain" />
+      {tap && (
+        <View
+          pointerEvents="none"
+          style={[
+            styles.findDetailTap,
+            {
+              width: markerSize,
+              height: markerSize,
+              borderRadius: markerSize / 2,
+              left: tap.x - markerOffset,
+              top: tap.y - markerOffset,
+            },
+          ]}
+        />
+      )}
+    </View>
+  );
+}
+
+// ─── Resultat-sektion (efter svar) ─────────────────────────────────────────────
+function ResultArea({feedback, correctAnswer, selectedAnswer, points, streak, iconScale, scoreScale, lang, isOnLocation}) {
   const isCorrect = feedback === 'correct';
   return (
     <View style={styles.resultArea}>
@@ -222,15 +369,21 @@ function ResultArea({feedback, correctAnswer, selectedAnswer, points, streak, ic
         <Text style={styles.resultCircleText}>{isCorrect ? '✓' : '✗'}</Text>
       </Animated.View>
 
-      <Text style={[styles.resultLabel, {color: isCorrect ? GREEN : RED}]}>
+      <Text style={[styles.resultLabel, {color: isCorrect ? (isOnLocation ? GOLD : GREEN) : RED}]}>
         {isCorrect ? t(lang, 'sofaCorrect') : t(lang, 'sofaWrong')}
       </Text>
 
       {isCorrect && (
         <Animated.View style={[styles.scoreWrap, {transform: [{scale: scoreScale}]}]}>
-          <Text style={styles.scoreNum}>+{points}</Text>
-          <Text style={styles.scoreLabel}>{t(lang, 'score').toUpperCase()}</Text>
+          <Text style={[styles.scoreNum, isOnLocation && styles.scoreNumGps]}>+{points}</Text>
+          <Text style={[styles.scoreLabel, isOnLocation && styles.scoreLabelGps]}>{t(lang, 'score').toUpperCase()}</Text>
         </Animated.View>
+      )}
+
+      {isCorrect && isOnLocation && (
+        <View style={styles.gpsBonusBadge}>
+          <Text style={styles.gpsBonusText}>{t(lang, 'gpsBonus')}</Text>
+        </View>
       )}
 
       {isCorrect && streak >= 2 && (
@@ -305,6 +458,7 @@ export default function QuizModal({
     setStreak(0);
     setKey(k => k + 1);
     resetAnims();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [visible, location?.id]);
 
   if (!location) return null;
@@ -343,7 +497,7 @@ export default function QuizModal({
   }
 
   function handleCorrect(correctText) {
-    flash(GREEN);
+    flash(isOnLocation ? GOLD : GREEN);
     setFeedback('correct');
     setCorrectAnswer(correctText || '');
     setStreak(s => s + 1);
@@ -381,6 +535,8 @@ export default function QuizModal({
   const questionText = loc(question.prompt, lang);
   const fact         = loc(question.fact,   lang);
   const title        = loc(location.title,  lang);
+  const questionImage = getQuestionImageSource(question, location);
+  const instruction   = loc(question.instruction, lang);
 
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
@@ -444,14 +600,13 @@ export default function QuizModal({
 
             {/* ── Fråga ── */}
             <Text style={[styles.question, styles.questionOnBg]}>{questionText}</Text>
+            {instruction ? (
+              <Text style={[styles.instruction, styles.instructionOnBg]}>{instruction}</Text>
+            ) : null}
 
             {/* ── Frågebild (om tillgänglig) ── */}
-            {!answered && question.questionImageLocal && QUESTION_IMAGES[question.questionImageLocal] && (
-              <Image
-                source={QUESTION_IMAGES[question.questionImageLocal]}
-                style={styles.questionImage}
-                resizeMode="cover"
-              />
+            {!answered && questionImage && question.type !== 'find-detail' && (
+              <Image source={questionImage} style={styles.questionImage} resizeMode="cover" />
             )}
 
             {/* ── Svarsalternativ ── */}
@@ -480,10 +635,18 @@ export default function QuizModal({
                   onWrong={handleWrong}
                 />
               )}
+              {question.type === 'find-detail' && (
+                <FindDetail
+                  question={question}
+                  lang={lang}
+                  onCorrect={handleCorrect}
+                  onWrong={handleWrong}
+                />
+              )}
             </View>
 
             {/* ── Resultat-kort ── */}
-            {answered && question.type !== 'sort-order' && (
+            {answered && (
               <ResultArea
                 feedback={feedback}
                 correctAnswer={correctAnswer}
@@ -493,6 +656,7 @@ export default function QuizModal({
                 iconScale={iconScale}
                 scoreScale={scoreScale}
                 lang={lang}
+                isOnLocation={isOnLocation}
               />
             )}
 
@@ -634,6 +798,42 @@ const styles = StyleSheet.create({
     marginBottom: hp(1.7),
   },
 
+  instruction: {
+    fontSize: fs(13),
+    fontWeight: '600',
+    color: MUTED,
+    marginTop: -hp(1),
+    marginBottom: hp(1.7),
+    lineHeight: fs(19),
+  },
+  instructionOnBg: {color: 'rgba(255,255,255,0.85)'},
+
+  // ── Hitta-detalj ───────────────────────────────────────────────────────────────
+  findDetailWrap: {
+    width: '100%',
+    height: hp(22),
+    borderRadius: wp(3),
+    overflow: 'hidden',
+    backgroundColor: '#fff',
+    marginBottom: hp(1.7),
+  },
+  findDetailImage: {
+    width: '100%',
+    height: '100%',
+  },
+  findDetailTap: {
+    position: 'absolute',
+    backgroundColor: 'rgba(231, 76, 60, 0.85)',
+    borderWidth: 2,
+    borderColor: '#fff',
+  },
+  unsupportedText: {
+    fontSize: fs(13),
+    color: MUTED,
+    marginBottom: hp(1.7),
+    textAlign: 'center',
+  },
+
   // ── Svarsknapp ───────────────────────────────────────────────────────────────
   optionBtn: {
     flexDirection: 'row',
@@ -688,6 +888,7 @@ const styles = StyleSheet.create({
   },
   sortNumText:  {color: '#fff', fontSize: fs(12), fontWeight: '800'},
   sortItemText: {fontSize: fs(14), fontWeight: '500', flex: 1, color: DARK},
+  sortItemTextActive: {color: '#fff'},
 
   // ── Resultat-kort ─────────────────────────────────────────────────────────────
   resultArea: {
@@ -740,6 +941,29 @@ const styles = StyleSheet.create({
     color: GOLD,
     letterSpacing: 2.5,
     marginTop: -4,
+  },
+  scoreNumGps: {
+    textShadowColor: 'rgba(200,168,64,0.75)',
+    textShadowOffset: {width: 0, height: 0},
+    textShadowRadius: 18,
+  },
+  scoreLabelGps: {
+    textShadowColor: 'rgba(200,168,64,0.55)',
+    textShadowOffset: {width: 0, height: 0},
+    textShadowRadius: 10,
+  },
+  gpsBonusBadge: {
+    backgroundColor: GOLD,
+    borderRadius: wp(3),
+    paddingHorizontal: wp(4),
+    paddingVertical: hp(0.6),
+    marginBottom: hp(1.2),
+    elevation: 3,
+  },
+  gpsBonusText: {
+    fontSize: fs(13),
+    fontWeight: '800',
+    color: '#2C1E0F',
   },
 
   streakBadge: {

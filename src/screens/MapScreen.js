@@ -1,4 +1,4 @@
-import React, {useState, useEffect, useRef, useCallback} from 'react';
+import React, {useState, useEffect, useCallback, useRef} from 'react';
 import {
   View,
   Text,
@@ -9,6 +9,7 @@ import {
   SafeAreaView,
   StatusBar,
   PermissionsAndroid,
+  Animated,
 } from 'react-native';
 
 const STATUS_BAR_H = StatusBar.currentHeight ?? 24;
@@ -18,10 +19,9 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import {getDistance, UNLOCK_RADIUS, NEARBY_RADIUS} from '../utils/geo';
 import {t} from '../utils/i18n';
-import {useLocations, isLocationComplete, makeProgressId} from '../hooks/useLocations';
+import {useLocations, isLocationComplete} from '../hooks/useLocations';
 import QuizModal from '../components/QuizModal';
 import FreeQuestionsPanel from '../components/FreeQuestionsPanel';
-import LanguagePicker from '../components/LanguagePicker';
 import QuizMarker from '../components/QuizMarker';
 import ClusterMarker from '../components/ClusterMarker';
 
@@ -41,9 +41,10 @@ function getMarkerSize(latitudeDelta) {
   return 42;
 }
 
-// Klustringslogik: slår ihop markörer som är nära varandra vid given zoom
+// Klustringslogik: slår ihop markörer som är nära varandra vid given zoom.
+// Använder haversine-avstånd i meter så longitud-skalningen hanteras korrekt.
 function clusterLocations(locations, latitudeDelta) {
-  const mergeDistance = latitudeDelta * 0.12;
+  const mergeDistance = latitudeDelta * 0.12 * 111000; // meters
   const used = new Set();
   const clusters = [];
 
@@ -53,9 +54,13 @@ function clusterLocations(locations, latitudeDelta) {
     used.add(i);
     for (let j = i + 1; j < locations.length; j++) {
       if (used.has(j)) continue;
-      const dLat = Math.abs(locations[i].latitude - locations[j].latitude);
-      const dLng = Math.abs(locations[i].longitude - locations[j].longitude);
-      if (dLat < mergeDistance && dLng < mergeDistance) {
+      const d = getDistance(
+        locations[i].latitude,
+        locations[i].longitude,
+        locations[j].latitude,
+        locations[j].longitude,
+      );
+      if (d < mergeDistance) {
         group.push(locations[j]);
         used.add(j);
       }
@@ -67,14 +72,7 @@ function clusterLocations(locations, latitudeDelta) {
   return clusters;
 }
 
-// Döljer Googles POI-lager men behåller vägar, stadsdelar och landmärken
-const CUSTOM_MAP_STYLE = [
-  {featureType: 'poi', elementType: 'labels', stylers: [{visibility: 'off'}]},
-  {featureType: 'poi', elementType: 'geometry', stylers: [{visibility: 'off'}]},
-  {featureType: 'transit', elementType: 'labels.icon', stylers: [{visibility: 'off'}]},
-];
-
-export default function MapScreen({lang, onLangChange, selectedCategories, onGoHome, onGoInfo, soundEnabled}) {
+export default function MapScreen({lang, selectedCategories, onGoHome, onGoInfo, soundEnabled}) {
   const [userLocation, setUserLocation] = useState(null);
   const [locationGranted, setLocationGranted] = useState(false);
   const [completedIds, setCompletedIds] = useState(new Set());
@@ -83,7 +81,22 @@ export default function MapScreen({lang, onLangChange, selectedCategories, onGoH
   const [isOnLocation, setIsOnLocation] = useState(false);
   const [modalVisible, setModalVisible] = useState(false);
   const [latitudeDelta, setLatitudeDelta] = useState(0.04);
+  const [mapReady, setMapReady] = useState(false);
+  const [toast, setToast] = useState({visible: false, message: '', points: 0});
   const mapRef = useRef(null);
+  const hasCenteredOnUser = useRef(false);
+  const lastEarned = useRef(0);
+  const showToastOnClose = useRef(false);
+  const toastAnim = useRef(new Animated.Value(0)).current;
+  const toastShowTimer = useRef(null);
+  const toastHideTimer = useRef(null);
+
+  useEffect(() => {
+    return () => {
+      if (toastShowTimer.current) { clearTimeout(toastShowTimer.current); }
+      if (toastHideTimer.current) { clearTimeout(toastHideTimer.current); }
+    };
+  }, []);
 
   const {locations, loading, error, reload} = useLocations();
 
@@ -106,10 +119,15 @@ export default function MapScreen({lang, onLangChange, selectedCategories, onGoH
         AsyncStorage.getItem(SCORE_KEY),
       ]);
       if (progressVal) setCompletedIds(new Set(JSON.parse(progressVal)));
-      if (scoreVal) setScore(parseInt(scoreVal, 10));
+      if (scoreVal) setScore(parseScore(scoreVal));
     }
     loadStored();
   }, []);
+
+  function parseScore(value) {
+    const parsed = parseInt(value, 10);
+    return Number.isNaN(parsed) ? 0 : parsed;
+  }
 
   const saveProgress = useCallback(newSet => {
     AsyncStorage.setItem(PROGRESS_KEY, JSON.stringify([...newSet]));
@@ -137,7 +155,7 @@ export default function MapScreen({lang, onLangChange, selectedCategories, onGoH
         watchId = Geolocation.watchPosition(
           pos => setUserLocation(pos.coords),
           err => console.warn('GPS error:', err.message),
-          {enableHighAccuracy: false, distanceFilter: 10, timeout: 15000},
+          {enableHighAccuracy: true, distanceFilter: 10, timeout: 15000},
         );
       } catch (err) {
         console.warn('Permission error:', err);
@@ -150,7 +168,7 @@ export default function MapScreen({lang, onLangChange, selectedCategories, onGoH
       clearTimeout(timer);
       if (watchId !== null) Geolocation.clearWatch(watchId);
     };
-  }, []);
+  }, [lang]);
 
   function getMarkerStatus(loc) {
     if (isLocationComplete(loc, completedIds)) return 'completed';
@@ -186,21 +204,87 @@ export default function MapScreen({lang, onLangChange, selectedCategories, onGoH
   }
 
   function handleCompleteQuestion(progressId) {
-    const newSet = new Set(completedIds);
-    newSet.add(progressId);
-    setCompletedIds(newSet);
-    saveProgress(newSet);
+    setCompletedIds(prev => {
+      const newSet = new Set(prev);
+      newSet.add(progressId);
+      saveProgress(newSet);
+      return newSet;
+    });
 
     const earned = isOnLocation ? BASE_POINTS * GPS_MULTIPLIER : BASE_POINTS;
-    const newScore = score + earned;
-    setScore(newScore);
-    AsyncStorage.setItem(SCORE_KEY, String(newScore));
+    lastEarned.current = earned;
+    showToastOnClose.current = true;
+    setScore(prev => {
+      const newScore = prev + earned;
+      AsyncStorage.setItem(SCORE_KEY, String(newScore));
+      return newScore;
+    });
   }
 
-  const totalQuestions = filteredLocations.reduce(
-    (sum, loc) => sum + loc.questions.length,
-    0,
-  );
+  function showToast(earned) {
+    const message = earned === BASE_POINTS * GPS_MULTIPLIER
+      ? `+${earned} ${t(lang, 'pointsEarned')} — ${t(lang, 'gpsBonus')}`
+      : `+${earned} ${t(lang, 'pointsEarned')}`;
+    setToast({visible: true, message, points: earned});
+    Animated.timing(toastAnim, {
+      toValue: 1,
+      duration: 300,
+      useNativeDriver: true,
+    }).start();
+    if (toastHideTimer.current) { clearTimeout(toastHideTimer.current); }
+    toastHideTimer.current = setTimeout(() => {
+      Animated.timing(toastAnim, {
+        toValue: 0,
+        duration: 300,
+        useNativeDriver: true,
+      }).start(() => setToast({visible: false, message: '', points: 0}));
+    }, 2500);
+  }
+
+  function handleCloseModal() {
+    setModalVisible(false);
+    setSelectedLocation(null);
+    if (showToastOnClose.current && lastEarned.current > 0) {
+      if (toastShowTimer.current) { clearTimeout(toastShowTimer.current); }
+      toastShowTimer.current = setTimeout(() => {
+        showToast(lastEarned.current);
+        lastEarned.current = 0;
+        showToastOnClose.current = false;
+      }, 350);
+    }
+  }
+
+  // Zooma kartan till användarens position första gången GPS-fix tas emot.
+  useEffect(() => {
+    if (mapReady && userLocation && !hasCenteredOnUser.current) {
+      hasCenteredOnUser.current = true;
+      mapRef.current?.animateToRegion({
+        latitude: userLocation.latitude,
+        longitude: userLocation.longitude,
+        latitudeDelta: 0.01,
+        longitudeDelta: 0.01,
+      }, 800);
+    }
+  }, [mapReady, userLocation]);
+
+  function handleClusterPress(cluster) {
+    const lats = cluster.locations.map(l => l.latitude);
+    const lngs = cluster.locations.map(l => l.longitude);
+    const minLat = Math.min(...lats);
+    const maxLat = Math.max(...lats);
+    const minLng = Math.min(...lngs);
+    const maxLng = Math.max(...lngs);
+    const latDelta = Math.max(maxLat - minLat, 0.002) * 1.4;
+    const lngDelta = Math.max(maxLng - minLng, 0.002) * 1.4;
+
+    mapRef.current?.animateToRegion({
+      latitude: (minLat + maxLat) / 2,
+      longitude: (minLng + maxLng) / 2,
+      latitudeDelta: latDelta,
+      longitudeDelta: lngDelta,
+    }, 500);
+  }
+
   const completedLocations = filteredLocations.filter(loc =>
     isLocationComplete(loc, completedIds),
   ).length;
@@ -238,6 +322,7 @@ export default function MapScreen({lang, onLangChange, selectedCategories, onGoH
         }}
         showsUserLocation={locationGranted}
         showsMyLocationButton={false}
+        onMapReady={() => setMapReady(true)}
         onRegionChangeComplete={region => setLatitudeDelta(region.latitudeDelta)}>
         {(() => {
           const markerSize = getMarkerSize(latitudeDelta);
@@ -251,7 +336,7 @@ export default function MapScreen({lang, onLangChange, selectedCategories, onGoH
                   coordinate={{latitude: cluster.latitude, longitude: cluster.longitude}}
                   count={cluster.locations.length}
                   size={markerSize}
-                  onPress={() => {}}
+                  onPress={() => handleClusterPress(cluster)}
                 />
               );
             }
@@ -273,10 +358,8 @@ export default function MapScreen({lang, onLangChange, selectedCategories, onGoH
       {SHOW_DEV_SHORTCUT && gpsLocations.length > 0 && (
         <TouchableOpacity
           onPress={() => handleMarkerPress(gpsLocations[0])}
-          style={{position:'absolute',top:160,right:12,zIndex:999,
-            backgroundColor:'#C8A840',borderRadius:8,
-            paddingHorizontal:10,paddingVertical:6}}>
-          <Text style={{color:'#2C1E0F',fontWeight:'700',fontSize:12}}>DEV</Text>
+          style={styles.devShortcut}>
+          <Text style={styles.devShortcutText}>DEV</Text>
         </TouchableOpacity>
       )}
       {/* Top bar — runda 3D-knappar uppe till vänster */}
@@ -295,19 +378,28 @@ export default function MapScreen({lang, onLangChange, selectedCategories, onGoH
       <View style={styles.bottomBar}>
         <View style={styles.bottomStat}>
           <Text style={styles.bottomNum}>{score}</Text>
-          <Text style={styles.bottomLabel}>Poäng</Text>
+          <Text style={styles.bottomLabel}>{t(lang, 'score')}</Text>
         </View>
         <View style={styles.bottomDivider} />
         <View style={styles.bottomStat}>
           <Text style={styles.bottomNum}>{completedLocations}</Text>
-          <Text style={styles.bottomLabel}>Avklarade</Text>
+          <Text style={styles.bottomLabel}>{t(lang, 'completed')}</Text>
         </View>
         <View style={styles.bottomDivider} />
         <View style={styles.bottomStat}>
           <Text style={styles.bottomNum}>{filteredLocations.length - completedLocations}</Text>
-          <Text style={styles.bottomLabel}>Kvar</Text>
+          <Text style={styles.bottomLabel}>{t(lang, 'remaining')}</Text>
         </View>
       </View>
+
+      {freeLocations.length > 0 && (
+        <FreeQuestionsPanel
+          locations={freeLocations}
+          lang={lang}
+          completedIds={completedIds}
+          onSelect={loc => openLocation(loc, false)}
+        />
+      )}
 
       <QuizModal
         visible={modalVisible}
@@ -315,13 +407,29 @@ export default function MapScreen({lang, onLangChange, selectedCategories, onGoH
         lang={lang}
         completedIds={completedIds}
         isOnLocation={isOnLocation}
-        onClose={() => {
-          setModalVisible(false);
-          setSelectedLocation(null);
-        }}
+        onClose={handleCloseModal}
         onCompleteQuestion={handleCompleteQuestion}
         soundEnabled={soundEnabled}
       />
+
+      {toast.visible && (
+        <Animated.View
+          style={[
+            styles.toast,
+            toast.points === BASE_POINTS * GPS_MULTIPLIER ? styles.toastGps : null,
+            {
+              opacity: toastAnim,
+              transform: [{
+                translateY: toastAnim.interpolate({
+                  inputRange: [0, 1],
+                  outputRange: [-24, 0],
+                }),
+              }],
+            },
+          ]}>
+          <Text style={styles.toastText}>{toast.message}</Text>
+        </Animated.View>
+      )}
     </SafeAreaView>
   );
 }
@@ -384,6 +492,21 @@ const styles = StyleSheet.create({
     fontSize: 24,
     color: '#2C1E0F',
   },
+  devShortcut: {
+    position: 'absolute',
+    top: 160,
+    right: 12,
+    zIndex: 999,
+    backgroundColor: GOLD,
+    borderRadius: 8,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+  },
+  devShortcutText: {
+    color: '#2C1E0F',
+    fontWeight: '700',
+    fontSize: 12,
+  },
 
   bottomBar: {
     position: 'absolute',
@@ -406,5 +529,31 @@ const styles = StyleSheet.create({
     width: 1,
     backgroundColor: 'rgba(255,255,255,0.15)',
     marginVertical: 4,
+  },
+
+  toast: {
+    position: 'absolute',
+    top: STATUS_BAR_H + 50,
+    left: 24,
+    right: 24,
+    backgroundColor: CARD_BG,
+    borderRadius: 12,
+    paddingVertical: 14,
+    paddingHorizontal: 18,
+    alignItems: 'center',
+    borderWidth: 1.5,
+    borderColor: 'rgba(255,255,255,0.2)',
+    elevation: 10,
+    zIndex: 999,
+  },
+  toastGps: {
+    borderColor: GOLD,
+    backgroundColor: 'rgba(44,30,15,0.95)',
+  },
+  toastText: {
+    color: '#fff',
+    fontSize: 16,
+    fontWeight: '800',
+    textAlign: 'center',
   },
 });

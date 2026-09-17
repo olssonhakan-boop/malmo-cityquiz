@@ -1,4 +1,4 @@
-import React, {useEffect, useRef, useState} from 'react';
+import React, {useEffect, useMemo, useRef, useState} from 'react';
 import {View, Text, Animated, Easing} from 'react-native';
 import {Marker} from 'react-native-maps';
 import {useCategories} from '../hooks/useCategories';
@@ -68,6 +68,30 @@ export default function QuizMarker({coordinate, category, status, size, onPress}
       : getCategoryConfig(category);
 
   const iconSize = size * 0.55;
+  const markerStyle = useMemo(
+    () => ({
+      width: size,
+      height: size,
+      borderRadius: size / 2,
+      backgroundColor: config.color,
+      alignItems: 'center',
+      justifyContent: 'center',
+      borderWidth: 2,
+      borderColor: '#fff',
+      elevation: 3,
+    }),
+    [size, config.color],
+  );
+
+  const iconStyle = useMemo(
+    () => ({
+      fontFamily: 'MaterialSymbolsOutlined',
+      fontSize: iconSize,
+      color: '#fff',
+      lineHeight: iconSize * 1.1,
+    }),
+    [iconSize],
+  );
 
   return (
     <Marker
@@ -76,27 +100,8 @@ export default function QuizMarker({coordinate, category, status, size, onPress}
       anchor={{x: 0.5, y: 0.5}}
       tracksViewChanges={status === 'nearby' ? true : tracksViewChanges}>
       <Animated.View style={{transform: [{scale}]}}>
-        <View
-          style={{
-            width: size,
-            height: size,
-            borderRadius: size / 2,
-            backgroundColor: config.color,
-            alignItems: 'center',
-            justifyContent: 'center',
-            borderWidth: 2,
-            borderColor: '#fff',
-            elevation: 3,
-          }}>
-          <Text
-            style={{
-              fontFamily: 'MaterialSymbolsOutlined',
-              fontSize: iconSize,
-              color: '#fff',
-              lineHeight: iconSize * 1.1,
-            }}>
-            {config.icon}
-          </Text>
+        <View style={markerStyle}>
+          <Text style={iconStyle}>{config.icon}</Text>
         </View>
       </Animated.View>
     </Marker>
