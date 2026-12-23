@@ -208,8 +208,8 @@ export default function QuizModal({
   const progressId = makeProgressId(location.id, question.id);
   const totalQ     = location.questions.length;
   const answered   = feedback !== 'idle';
-  const allDone    = unanswered.length === 0 ||
-                     (feedback === 'correct' && unanswered.length === 1);
+  const kvar       = unanswered.filter(i => i !== qIndex); // andra obesvarade frågor här
+  const allDone    = kvar.length === 0;
   const points     = isOnLocation ? 30 : 10;
 
   function resetAnims() {
@@ -259,8 +259,8 @@ export default function QuizModal({
   function handleNext() {
     playClick(soundEnabled);
     resetAnims();
-    const nextIdx = unanswered.find(i => i > qIndex) ?? unanswered[0];
-    if (nextIdx !== undefined && nextIdx !== qIndex) {
+    const nextIdx = kvar.find(i => i > qIndex) ?? kvar[0];
+    if (nextIdx !== undefined) {
       setQIndex(nextIdx);
       setFeedback('idle');
       setCorrectAnswer('');

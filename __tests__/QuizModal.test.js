@@ -149,6 +149,36 @@ describe('QuizModal', () => {
     expect(texts).not.toContain('GPS-bonus! 3× poäng');
   });
 
+  test('går vidare till nästa fråga på samma plats', () => {
+    const plats = makeLocation();
+    const q2 = {...plats.questions[0], id: 'q2', prompt: {sv: 'Andra frågan?'}};
+    const location = {...plats, questions: [plats.questions[0], q2]};
+    const klara = new Set();
+    let r;
+    const visa = () => (
+      <QuizModal
+        visible
+        location={location}
+        lang="sv"
+        completedIds={new Set(klara)}
+        isOnLocation={false}
+        onClose={jest.fn()}
+        onCompleteQuestion={id => klara.add(id)}
+        soundEnabled
+      />
+    );
+    act(() => {
+      r = TestRenderer.create(visa());
+    });
+    pressButton(r.root, 'Stortorget');
+    act(() => r.update(visa()));
+    expect(pressButton(r.root, 'Nästa fråga →')).toBe(true);
+    expect(getAllText(r.root)).toContain('Andra frågan?');
+    pressButton(r.root, 'Stortorget');
+    act(() => r.update(visa()));
+    expect(getAllText(r.root)).toContain('Stäng');
+  });
+
   test('plays wrong sound on incorrect answer', () => {
     const root = renderModal();
 

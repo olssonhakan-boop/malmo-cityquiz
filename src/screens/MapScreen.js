@@ -14,7 +14,7 @@ import {
 
 const STATUS_BAR_H = StatusBar.currentHeight ?? 24;
 import Geolocation from '@react-native-community/geolocation';
-import {Map as Karta, Camera, Marker} from '@maplibre/maplibre-react-native';
+import {Map as Karta, Camera, GeoJSONSource, Layer} from '@maplibre/maplibre-react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import {getDistance, UNLOCK_RADIUS, NEARBY_RADIUS} from '../utils/geo';
@@ -319,9 +319,33 @@ export default function MapScreen({lang, selectedCategories, onGoHome, onGoInfo,
         }}>
         <Camera ref={kamera} initialViewState={{center: MALMO_CENTER, zoom: 13.2}} />
         {userLocation && (
-          <Marker id="jag" lngLat={[userLocation.longitude, userLocation.latitude]}>
-            <View style={styles.jag} />
-          </Marker>
+          <GeoJSONSource
+            id="jag"
+            data={{
+              type: 'Feature',
+              properties: {},
+              geometry: {type: 'Point', coordinates: [userLocation.longitude, userLocation.latitude]},
+            }}>
+            <Layer
+              id="jag-prick"
+              type="circle"
+              paint={{
+                'circle-radius': 26,
+                'circle-color': '#1A73E8',
+                'circle-opacity': 0.25,
+              }}
+            />
+            <Layer
+              id="jag-mitt"
+              type="circle"
+              paint={{
+                'circle-radius': 9,
+                'circle-color': '#1A73E8',
+                'circle-stroke-width': 3,
+                'circle-stroke-color': '#ffffff',
+              }}
+            />
+          </GeoJSONSource>
         )}
         {(() => {
           const markerSize = getMarkerSize(latitudeDelta);
@@ -483,15 +507,6 @@ const styles = StyleSheet.create({
     fontFamily: 'MaterialSymbolsOutlined',
     fontSize: 24,
     color: '#2C1E0F',
-  },
-  jag: {
-    width: 22,
-    height: 22,
-    borderRadius: 11,
-    backgroundColor: '#1A73E8',
-    borderWidth: 3,
-    borderColor: '#fff',
-    elevation: 6,
   },
 
   bottomBar: {

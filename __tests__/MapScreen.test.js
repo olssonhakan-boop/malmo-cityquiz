@@ -39,7 +39,7 @@ jest.mock('@maplibre/maplibre-react-native', () => {
   const React = require('react');
   const {View} = require('react-native');
   const Ruta = ({children}) => React.createElement(View, {}, children);
-  return {__esModule: true, Map: Ruta, Camera: () => null, Marker: Ruta};
+  return {__esModule: true, Map: Ruta, Camera: () => null, Marker: Ruta, GeoJSONSource: Ruta, Layer: () => null};
 });
 
 jest.mock('../src/components/QuizMarker', () => ({

@@ -141,11 +141,12 @@ vanta(r"^\+30$|Rätt svar")
 bild("7-svar")
 if not har(r"^\+30$"):
     fel("30 poäng visas inte")
-while har("Nästa fråga"):
-    tryck("Nästa fråga")
-    svara()
+tryck("Nästa fråga", 20)
+print("Svarade på:", svara())
 tryck("^Stäng$")
 time.sleep(2)
+if not har("^60$"):
+    fel("poängen ska vara 60 efter två rätta svar på plats")
 bild("8-karta-efter")
 adb("shell", "input", "keyevent", "BACK")
 vanta("Quiz i soffan", 30)
