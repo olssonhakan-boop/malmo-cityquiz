@@ -37,7 +37,7 @@ export default function CategoryScreen({lang, onStart, soundEnabled, hapticEnabl
   const [selected, setSelected] = useState([]);
 
   const categories = useMemo(() => {
-    const set = new Set(locations.filter(loc => loc.category).map(loc => loc.category));
+    const set = new Set(locations.flatMap(loc => loc.questions.map(q => q.category)));
     return Array.from(set).sort((a, b) => categoryLabel(lang, a).localeCompare(categoryLabel(lang, b)));
   }, [locations, lang]);
 

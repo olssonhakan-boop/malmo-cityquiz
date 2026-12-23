@@ -1,4 +1,4 @@
-import React, {useState, useEffect, useCallback, useRef} from 'react';
+import React, {useState, useEffect, useCallback, useMemo, useRef} from 'react';
 import {
   View,
   Text,
@@ -14,19 +14,20 @@ import {
 
 const STATUS_BAR_H = StatusBar.currentHeight ?? 24;
 import Geolocation from '@react-native-community/geolocation';
-import MapView from 'react-native-maps';
+import {Map as Karta, Camera, Marker} from '@maplibre/maplibre-react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import {getDistance, UNLOCK_RADIUS, NEARBY_RADIUS} from '../utils/geo';
 import {t} from '../utils/i18n';
 import {useLocations, isLocationComplete} from '../hooks/useLocations';
+import {valjKategorier} from '../utils/innehall';
 import QuizModal from '../components/QuizModal';
 import FreeQuestionsPanel from '../components/FreeQuestionsPanel';
 import QuizMarker from '../components/QuizMarker';
 import ClusterMarker from '../components/ClusterMarker';
 
-const MALMO_CENTER = {latitude: 55.605, longitude: 13.0038};
-const SHOW_DEV_SHORTCUT = true; // sätt false innan Play Store-release
+const MALMO_CENTER = [13.0, 55.6045]; // longitud, latitud
+const KARTSTIL = 'https://tiles.openfreemap.org/styles/liberty'; // fri karta, behöver ingen nyckel
 const PROGRESS_KEY = 'malmo_progress';
 const SCORE_KEY = 'malmo_score';
 const BASE_POINTS = 10;
@@ -35,10 +36,9 @@ const GPS_MULTIPLIER = 3;
 // Zoom-nivåer: latitudeDelta → markörsstorlek (0 = dölj)
 function getMarkerSize(latitudeDelta) {
   if (latitudeDelta > 0.25) return 0;
-  if (latitudeDelta > 0.10) return 18;
-  if (latitudeDelta > 0.04) return 26;
-  if (latitudeDelta > 0.015) return 34;
-  return 42;
+  if (latitudeDelta > 0.10) return 30;
+  if (latitudeDelta > 0.04) return 42;
+  return 48;
 }
 
 // Klustringslogik: slår ihop markörer som är nära varandra vid given zoom.
@@ -74,7 +74,6 @@ function clusterLocations(locations, latitudeDelta) {
 
 export default function MapScreen({lang, selectedCategories, onGoHome, onGoInfo, soundEnabled}) {
   const [userLocation, setUserLocation] = useState(null);
-  const [locationGranted, setLocationGranted] = useState(false);
   const [completedIds, setCompletedIds] = useState(new Set());
   const [score, setScore] = useState(0);
   const [selectedLocation, setSelectedLocation] = useState(null);
@@ -83,7 +82,7 @@ export default function MapScreen({lang, selectedCategories, onGoHome, onGoInfo,
   const [latitudeDelta, setLatitudeDelta] = useState(0.04);
   const [mapReady, setMapReady] = useState(false);
   const [toast, setToast] = useState({visible: false, message: '', points: 0});
-  const mapRef = useRef(null);
+  const kamera = useRef(null);
   const hasCenteredOnUser = useRef(false);
   const lastEarned = useRef(0);
   const showToastOnClose = useRef(false);
@@ -100,10 +99,10 @@ export default function MapScreen({lang, selectedCategories, onGoHome, onGoInfo,
 
   const {locations, loading, error, reload} = useLocations();
 
-  const filteredLocations =
-    selectedCategories.length === 0
-      ? locations
-      : locations.filter(loc => selectedCategories.includes(loc.category));
+  const filteredLocations = useMemo(
+    () => valjKategorier(locations, selectedCategories),
+    [locations, selectedCategories],
+  );
 
   const gpsLocations = filteredLocations.filter(
     loc => loc.latitude !== null && loc.longitude !== null,
@@ -148,10 +147,8 @@ export default function MapScreen({lang, selectedCategories, onGoHome, onGoInfo,
           },
         );
         if (granted !== PermissionsAndroid.RESULTS.GRANTED) {
-          setLocationGranted(false);
           return;
         }
-        setLocationGranted(true);
         watchId = Geolocation.watchPosition(
           pos => setUserLocation(pos.coords),
           err => console.warn('GPS error:', err.message),
@@ -159,7 +156,6 @@ export default function MapScreen({lang, selectedCategories, onGoHome, onGoInfo,
         );
       } catch (err) {
         console.warn('Permission error:', err);
-        setLocationGranted(false);
       }
     };
 
@@ -258,12 +254,11 @@ export default function MapScreen({lang, selectedCategories, onGoHome, onGoInfo,
   useEffect(() => {
     if (mapReady && userLocation && !hasCenteredOnUser.current) {
       hasCenteredOnUser.current = true;
-      mapRef.current?.animateToRegion({
-        latitude: userLocation.latitude,
-        longitude: userLocation.longitude,
-        latitudeDelta: 0.01,
-        longitudeDelta: 0.01,
-      }, 800);
+      const mitt = [userLocation.longitude, userLocation.latitude];
+      // Utanför Malmö: visa staden i stället för där man råkar vara
+      if (getDistance(mitt[1], mitt[0], MALMO_CENTER[1], MALMO_CENTER[0]) < 15000) {
+        kamera.current?.flyTo({center: mitt, zoom: 15.5, duration: 1200});
+      }
     }
   }, [mapReady, userLocation]);
 
@@ -274,15 +269,11 @@ export default function MapScreen({lang, selectedCategories, onGoHome, onGoInfo,
     const maxLat = Math.max(...lats);
     const minLng = Math.min(...lngs);
     const maxLng = Math.max(...lngs);
-    const latDelta = Math.max(maxLat - minLat, 0.002) * 1.4;
-    const lngDelta = Math.max(maxLng - minLng, 0.002) * 1.4;
-
-    mapRef.current?.animateToRegion({
-      latitude: (minLat + maxLat) / 2,
-      longitude: (minLng + maxLng) / 2,
-      latitudeDelta: latDelta,
-      longitudeDelta: lngDelta,
-    }, 500);
+    const luft = 0.0006; // så att platserna inte hamnar i kanten
+    kamera.current?.fitBounds([minLng - luft, minLat - luft, maxLng + luft, maxLat + luft], {
+      padding: {top: 160, bottom: 220, left: 60, right: 60},
+      duration: 600,
+    });
   }
 
   const completedLocations = filteredLocations.filter(loc =>
@@ -311,19 +302,27 @@ export default function MapScreen({lang, selectedCategories, onGoHome, onGoInfo,
 
   return (
     <SafeAreaView style={styles.container}>
-      <MapView
-        ref={mapRef}
+      <Karta
         style={styles.map}
-        provider="google"
-        initialRegion={{
-          ...MALMO_CENTER,
-          latitudeDelta: 0.04,
-          longitudeDelta: 0.04,
+        mapStyle={KARTSTIL}
+        logo={false}
+        attributionPosition={{top: STATUS_BAR_H + 12, right: 10}}
+        compass={false}
+        touchPitch={false}
+        onDidFinishLoadingMap={() => {
+          console.log('CITYQUIZ karta klar');
+          setMapReady(true);
         }}
-        showsUserLocation={locationGranted}
-        showsMyLocationButton={false}
-        onMapReady={() => setMapReady(true)}
-        onRegionChangeComplete={region => setLatitudeDelta(region.latitudeDelta)}>
+        onRegionDidChange={e => {
+          const b = e.nativeEvent.bounds;
+          setLatitudeDelta(b[3] - b[1]);
+        }}>
+        <Camera ref={kamera} initialViewState={{center: MALMO_CENTER, zoom: 13.2}} />
+        {userLocation && (
+          <Marker id="jag" lngLat={[userLocation.longitude, userLocation.latitude]}>
+            <View style={styles.jag} />
+          </Marker>
+        )}
         {(() => {
           const markerSize = getMarkerSize(latitudeDelta);
           if (markerSize === 0) return null;
@@ -353,15 +352,8 @@ export default function MapScreen({lang, selectedCategories, onGoHome, onGoInfo,
             );
           });
         })()}
-      </MapView>
+      </Karta>
 
-      {SHOW_DEV_SHORTCUT && gpsLocations.length > 0 && (
-        <TouchableOpacity
-          onPress={() => handleMarkerPress(gpsLocations[0])}
-          style={styles.devShortcut}>
-          <Text style={styles.devShortcutText}>DEV</Text>
-        </TouchableOpacity>
-      )}
       {/* Top bar — runda 3D-knappar uppe till vänster */}
       <View style={styles.topBar}>
         <TouchableOpacity style={styles.iconBtn} onPress={onGoHome} activeOpacity={0.8}>
@@ -492,20 +484,14 @@ const styles = StyleSheet.create({
     fontSize: 24,
     color: '#2C1E0F',
   },
-  devShortcut: {
-    position: 'absolute',
-    top: 160,
-    right: 12,
-    zIndex: 999,
-    backgroundColor: GOLD,
-    borderRadius: 8,
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-  },
-  devShortcutText: {
-    color: '#2C1E0F',
-    fontWeight: '700',
-    fontSize: 12,
+  jag: {
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    backgroundColor: '#1A73E8',
+    borderWidth: 3,
+    borderColor: '#fff',
+    elevation: 6,
   },
 
   bottomBar: {

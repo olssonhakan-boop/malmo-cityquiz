@@ -1,4 +1,5 @@
 import React, {useState, useEffect} from 'react';
+import {BackHandler} from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import HomeScreen from './src/screens/HomeScreen';
 import SelectScreen from './src/screens/SelectScreen';
@@ -27,6 +28,17 @@ export default function App() {
       if (haptic !== null) setHapticEnabled(haptic === 'true');
     }).catch(() => {});
   }, []);
+
+  // Telefonens bakåtknapp går ett steg tillbaka i stället för att stänga appen
+  useEffect(() => {
+    const bakat = {category: 'select', info: 'category', map: 'select', sofa: 'select'};
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      if (!bakat[screen]) return false;
+      setScreen(bakat[screen]);
+      return true;
+    });
+    return () => sub.remove();
+  }, [screen]);
 
   function toggleSound() {
     const next = !soundEnabled;

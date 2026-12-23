@@ -13,6 +13,7 @@ import {
 import Svg, {Circle} from 'react-native-svg';
 import {useQuestions} from '../hooks/useQuestions';
 import {categoryLabel, t} from '../utils/i18n';
+import {blanda} from '../utils/innehall';
 import {playClick, playCorrect, playWrong, playSuccess} from '../utils/sound';
 
 const BG       = require('../../assets/images/malmo5.jpg');
@@ -171,8 +172,8 @@ export default function SofaScreen({lang, onGoHome, soundEnabled, hapticEnabled}
   const options = useMemo(() => {
     if (!q) return [];
     const opts = q.options?.[lang] || q.options?.sv || [];
-    return shuffle(opts, idx * 999);
-  }, [q, lang, idx]);
+    return blanda(opts);
+  }, [q, lang]);
 
   function animateResult() {
     iconScale.setValue(0);
@@ -288,7 +289,7 @@ export default function SofaScreen({lang, onGoHome, soundEnabled, hapticEnabled}
               <Text style={styles.catTitle}>{t(lang, 'sofaCategoryResult')}</Text>
               {catEntries.map(([cat, s]) => (
                 <View key={cat} style={styles.catRow}>
-                  <Text style={styles.catName}>{cat}</Text>
+                  <Text style={styles.catName}>{categoryLabel(lang, cat)}</Text>
                   <Text style={[styles.catScore,
                     {color: s.correct === s.total ? GREEN : s.correct === 0 ? RED : GOLD}]}>
                     {s.correct}/{s.total}
@@ -341,7 +342,7 @@ export default function SofaScreen({lang, onGoHome, soundEnabled, hapticEnabled}
                   <Text style={styles.categoryText}>{categoryLabel(lang, q.category)}</Text>
                 </View>
               ) : null}
-              <Text style={styles.locationLabel}>{loc(q.title, lang)}</Text>
+              {q.title ? <Text style={styles.locationLabel}>{loc(q.title, lang)}</Text> : null}
             </View>
             <Text style={styles.questionText}>{loc(q.question, lang)}</Text>
           </View>

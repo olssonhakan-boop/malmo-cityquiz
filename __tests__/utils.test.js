@@ -19,8 +19,8 @@ import {parseCategories} from '../src/hooks/useCategories';
 
 describe('geo', () => {
   test('exports sensible radius constants', () => {
-    expect(UNLOCK_RADIUS).toBe(30);
-    expect(NEARBY_RADIUS).toBe(100);
+    expect(UNLOCK_RADIUS).toBe(60);
+    expect(NEARBY_RADIUS).toBe(150);
   });
 
   test('returns 0 for identical coordinates', () => {

@@ -13,5 +13,5 @@ export function getDistance(lat1, lon1, lat2, lon2) {
   return R * c;
 }
 
-export const UNLOCK_RADIUS = 30;   // meters — auto-unlock
-export const NEARBY_RADIUS = 100;  // meters — show "force open" button
+export const UNLOCK_RADIUS = 60;   // meter: på plats, 3× poäng. GPS kan visa 10–30 m fel bland husen
+export const NEARBY_RADIUS = 150;  // meter: markören pulserar

@@ -1,6 +1,6 @@
-import React, {useEffect, useMemo, useRef, useState} from 'react';
+import React, {useEffect, useMemo, useRef} from 'react';
 import {View, Text, Animated, Easing} from 'react-native';
-import {Marker} from 'react-native-maps';
+import {Marker} from '@maplibre/maplibre-react-native';
 import {useCategories} from '../hooks/useCategories';
 
 const COMPLETED_ICON = String.fromCodePoint(0xe86c); // check_circle outlined
@@ -8,25 +8,8 @@ const COMPLETED_COLOR = '#2E7D32';
 
 export default function QuizMarker({coordinate, category, status, size, onPress}) {
   const {getCategoryConfig} = useCategories();
-  const [tracksViewChanges, setTracksViewChanges] = useState(true);
-  const prevKey = useRef(`${status}-${category}-${size}`);
   const scale = useRef(new Animated.Value(1)).current;
   const animation = useRef(null);
-
-  useEffect(() => {
-    const timer = setTimeout(() => setTracksViewChanges(false), 500);
-    return () => clearTimeout(timer);
-  }, []);
-
-  useEffect(() => {
-    const newKey = `${status}-${category}-${size}`;
-    if (newKey !== prevKey.current) {
-      prevKey.current = newKey;
-      setTracksViewChanges(true);
-      const timer = setTimeout(() => setTracksViewChanges(false), 500);
-      return () => clearTimeout(timer);
-    }
-  }, [status, category, size]);
 
   useEffect(() => {
     if (animation.current) {
@@ -34,7 +17,6 @@ export default function QuizMarker({coordinate, category, status, size, onPress}
       animation.current = null;
     }
     if (status === 'nearby') {
-      setTracksViewChanges(true);
       animation.current = Animated.loop(
         Animated.sequence([
           Animated.timing(scale, {
@@ -95,10 +77,9 @@ export default function QuizMarker({coordinate, category, status, size, onPress}
 
   return (
     <Marker
-      coordinate={coordinate}
+      lngLat={[coordinate.longitude, coordinate.latitude]}
       onPress={onPress}
-      anchor={{x: 0.5, y: 0.5}}
-      tracksViewChanges={status === 'nearby' ? true : tracksViewChanges}>
+      anchor="center">
       <Animated.View style={{transform: [{scale}]}}>
         <View style={markerStyle}>
           <Text style={iconStyle}>{config.icon}</Text>

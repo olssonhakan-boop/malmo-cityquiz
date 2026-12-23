@@ -7,17 +7,15 @@ import {
   StyleSheet,
   Animated,
   ImageBackground,
-  Image,
   Dimensions,
-  useWindowDimensions,
 } from 'react-native';
 
 const RESULT_BG = require('../../assets/images/malmo4.jpg');
 
-import QUESTION_IMAGES from '../utils/questionImages';
 import {t} from '../utils/i18n';
+import {blanda} from '../utils/innehall';
 import {makeProgressId} from '../hooks/useLocations';
-import {playClick, playCorrect, playWrong, playSuccess} from '../utils/sound';
+import {playClick, playCorrect, playWrong} from '../utils/sound';
 
 const GOLD     = '#C8A840';
 const DARK     = '#2C1E0F';
@@ -34,37 +32,9 @@ const hp = pct => SH * (pct / 100);
 const fs = size => Math.round(size * (SW / 390));
 
 // ─── Hjälpfunktioner ──────────────────────────────────────────────────────────
-function hashString(value) {
-  let hash = 0;
-  for (let i = 0; i < value.length; i++) {
-    hash = ((hash * 31 + value.charCodeAt(i)) % 0x100000000 + 0x100000000) % 0x100000000;
-  }
-  return hash;
-}
-
-function shuffledItems(questionId, items) {
-  return [...items].sort((a, b) => {
-    const ha = hashString(`${questionId}:${a.id}`);
-    const hb = hashString(`${questionId}:${b.id}`);
-    return ha === hb ? a.id.localeCompare(b.id) : ha - hb;
-  });
-}
-
 function loc(obj, lang) {
   if (!obj) return '';
   return obj[lang] || obj.sv || '';
-}
-
-function getQuestionImageSource(question, location) {
-  const assetId = question.imageAssetId ?? location?.imageAssetId;
-  const uri = question.imageUri ?? location?.imageUri;
-  if (assetId && QUESTION_IMAGES[assetId]) {
-    return QUESTION_IMAGES[assetId];
-  }
-  if (uri) {
-    return {uri};
-  }
-  return null;
 }
 
 // ─── Flash-overlay ────────────────────────────────────────────────────────────
@@ -87,7 +57,7 @@ function OptionBtn({label, onPress, disabled}) {
       onPress={onPress}
       disabled={disabled}
       activeOpacity={0.72}>
-      <Text style={styles.optionText} numberOfLines={2}>{label}</Text>
+      <Text style={styles.optionText} numberOfLines={3}>{label}</Text>
     </TouchableOpacity>
   );
 }
@@ -95,6 +65,7 @@ function OptionBtn({label, onPress, disabled}) {
 // ─── Flervalsfråga ────────────────────────────────────────────────────────────
 function MultipleChoice({question, lang, onCorrect, onWrong}) {
   const [selected, setSelected] = useState(null);
+  const options = useMemo(() => blanda(question.options), [question.options]);
   const answered   = selected !== null;
   const correctId  = question.correctOptionId;
 
@@ -112,7 +83,7 @@ function MultipleChoice({question, lang, onCorrect, onWrong}) {
 
   return (
     <>
-      {question.options.map(opt => (
+      {options.map(opt => (
         <OptionBtn
           key={opt.id}
           label={loc(opt.label, lang)}
@@ -121,237 +92,6 @@ function MultipleChoice({question, lang, onCorrect, onWrong}) {
         />
       ))}
     </>
-  );
-}
-
-// ─── Ja / Nej ─────────────────────────────────────────────────────────────────
-function TrueFalse({question, lang, onCorrect, onWrong}) {
-  const [selected, setSelected] = useState(null);
-  const answered = selected !== null;
-
-  function handlePress(value) {
-    if (answered) return;
-    setSelected(value);
-    const correctText  = question.correctBoolean ? t(lang, 'trueFalseTrue') : t(lang, 'trueFalseFalse');
-    const selectedText = value ? t(lang, 'trueFalseTrue') : t(lang, 'trueFalseFalse');
-    value === question.correctBoolean ? onCorrect(correctText) : onWrong(correctText, selectedText);
-  }
-
-  if (answered) return null;
-
-  return (
-    <View style={styles.tfRow}>
-      {[true, false].map(val => (
-        <TouchableOpacity
-          key={String(val)}
-          style={styles.tfBtn}
-          onPress={() => handlePress(val)}
-          activeOpacity={0.72}>
-          <Text style={styles.tfText}>
-            {val ? t(lang, 'trueFalseTrue') : t(lang, 'trueFalseFalse')}
-          </Text>
-        </TouchableOpacity>
-      ))}
-    </View>
-  );
-}
-
-// ─── Sortera ──────────────────────────────────────────────────────────────────
-function SortOrder({question, lang, onCorrect, onWrong}) {
-  const shuffled    = useMemo(() => shuffledItems(question.id, question.items), [question.id, question.items]);
-  const [picked,    setPicked]    = useState([]);
-  const [confirmed, setConfirmed] = useState(false);
-
-  function labelFor(id) {
-    const item = question.items.find(i => i.id === id);
-    return loc(item?.label, lang);
-  }
-
-  function handlePick(itemId) {
-    if (confirmed || picked.includes(itemId)) return;
-    const next = [...picked, itemId];
-    setPicked(next);
-    if (next.length === question.items.length) {
-      setConfirmed(true);
-      const isCorrect = next.every((id, i) => id === question.correctOrderIds[i]);
-      const userOrder = next.map(labelFor).join(' → ');
-      const correctOrder = question.correctOrderIds.map(labelFor).join(' → ');
-      if (isCorrect) {
-        onCorrect(correctOrder);
-      } else {
-        onWrong(userOrder, correctOrder);
-      }
-    }
-  }
-
-  function numColor(itemId) {
-    if (!confirmed) return picked.includes(itemId) ? GOLD : '#BEB4A4';
-    const idx = picked.indexOf(itemId);
-    return question.correctOrderIds[idx] === itemId ? GREEN : RED;
-  }
-
-  function itemState(itemId) {
-    if (!confirmed) return picked.includes(itemId) ? 'picked' : 'idle';
-    const idx = picked.indexOf(itemId);
-    return question.correctOrderIds[idx] === itemId ? 'correct' : 'wrong';
-  }
-
-  return (
-    <>
-      <Text style={styles.sortHint}>{t(lang, 'sortOrderHint')}</Text>
-      {shuffled.map((item, i) => {
-        const state = itemState(item.id);
-        const idx   = picked.indexOf(item.id);
-        return (
-          <TouchableOpacity
-            key={item.id}
-            style={[
-              styles.sortBtn,
-              state === 'picked'  && styles.sortPicked,
-              state === 'correct' && styles.sortCorrect,
-              state === 'wrong'   && styles.sortWrong,
-            ]}
-            onPress={() => handlePick(item.id)}
-            disabled={idx >= 0 || confirmed}
-            activeOpacity={0.72}>
-            <View style={[styles.sortNum, {backgroundColor: numColor(item.id)}]}>
-              <Text style={styles.sortNumText}>{idx >= 0 ? idx + 1 : i + 1}</Text>
-            </View>
-            <Text
-              style={[
-                styles.sortItemText,
-                (state === 'correct' || state === 'wrong') && styles.sortItemTextActive,
-              ]}
-              numberOfLines={2}>
-              {loc(item.label, lang)}
-            </Text>
-          </TouchableOpacity>
-        );
-      })}
-    </>
-  );
-}
-
-function useImageSize(source) {
-  const [dim, setDim] = useState(null);
-
-  useEffect(() => {
-    if (!source) {
-      setDim(null);
-      return;
-    }
-    if (typeof source === 'number') {
-      const resolved = Image.resolveAssetSource(source);
-      setDim({width: resolved.width, height: resolved.height});
-    } else if (source.uri) {
-      Image.getSize(
-        source.uri,
-        (width, height) => setDim({width, height}),
-        () => setDim(null),
-      );
-    } else {
-      setDim(null);
-    }
-  }, [source]);
-
-  return dim;
-}
-
-// ─── Hitta-detalj ───────────────────────────────────────────────────────────────
-function FindDetail({question, lang, onCorrect, onWrong}) {
-  const {width: screenW} = useWindowDimensions();
-  const markerSize = screenW * 0.06;
-  const markerOffset = markerSize / 2;
-
-  const [size, setSize] = useState({width: 0, height: 0});
-  const [tap, setTap] = useState(null);
-  const source = getQuestionImageSource(question, null);
-  const imgSize = useImageSize(source);
-
-  if (!source) {
-    return <Text style={styles.unsupportedText}>{t(lang, 'findDetailUnsupported')}</Text>;
-  }
-
-  function imagePointFromEvent(locationX, locationY) {
-    const containerW = size.width;
-    const containerH = size.height;
-    if (!containerW || !containerH || !imgSize) return null;
-
-    const imgAspect = imgSize.width / imgSize.height;
-    const containerAspect = containerW / containerH;
-    let dispW, dispH, offsetX, offsetY;
-
-    if (containerAspect > imgAspect) {
-      dispH = containerH;
-      dispW = containerH * imgAspect;
-      offsetX = (containerW - dispW) / 2;
-      offsetY = 0;
-    } else {
-      dispW = containerW;
-      dispH = containerW / imgAspect;
-      offsetX = 0;
-      offsetY = (containerH - dispH) / 2;
-    }
-
-    const x = Math.min(Math.max(locationX - offsetX, 0), dispW);
-    const y = Math.min(Math.max(locationY - offsetY, 0), dispH);
-    return {
-      xPercent: (x / dispW) * 100,
-      yPercent: (y / dispH) * 100,
-      markerX: x + offsetX,
-      markerY: y + offsetY,
-    };
-  }
-
-  function handleTap(event) {
-    const {locationX, locationY} = event.nativeEvent;
-    const point = imagePointFromEvent(locationX, locationY);
-    if (!point) return;
-
-    setTap({x: point.markerX, y: point.markerY});
-
-    const target = question.detailTargets.find(item => {
-      const dx = point.xPercent - item.xPercent;
-      const dy = point.yPercent - item.yPercent;
-      return Math.sqrt(dx * dx + dy * dy) <= item.radiusPercent;
-    });
-
-    if (target?.id === question.correctTargetId) {
-      onCorrect(loc({sv: 'Rätt ställe', en: 'Right spot', de: 'Richtige Stelle'}, lang));
-    } else {
-      onWrong(
-        loc({sv: 'Din markering', en: 'Your mark', de: 'Deine Markierung'}, lang),
-        loc({sv: 'Rätt ställe', en: 'Right spot', de: 'Richtige Stelle'}, lang),
-      );
-    }
-  }
-
-  return (
-    <View
-      style={styles.findDetailWrap}
-      onLayout={event => {
-        const {width, height} = event.nativeEvent.layout;
-        setSize({width, height});
-      }}
-      onStartShouldSetResponder={() => true}
-      onResponderRelease={handleTap}>
-      <Image source={source} style={styles.findDetailImage} resizeMode="contain" />
-      {tap && (
-        <View
-          pointerEvents="none"
-          style={[
-            styles.findDetailTap,
-            {
-              width: markerSize,
-              height: markerSize,
-              borderRadius: markerSize / 2,
-              left: tap.x - markerOffset,
-              top: tap.y - markerOffset,
-            },
-          ]}
-        />
-      )}
-    </View>
   );
 }
 
@@ -527,16 +267,13 @@ export default function QuizModal({
       setSelectedAnswer('');
       setKey(k => k + 1);
     } else {
-      playSuccess(soundEnabled);
-      setTimeout(onClose, 500);
+      onClose();
     }
   }
 
   const questionText = loc(question.prompt, lang);
   const fact         = loc(question.fact,   lang);
   const title        = loc(location.title,  lang);
-  const questionImage = getQuestionImageSource(question, location);
-  const instruction   = loc(question.instruction, lang);
 
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
@@ -600,49 +337,15 @@ export default function QuizModal({
 
             {/* ── Fråga ── */}
             <Text style={[styles.question, styles.questionOnBg]}>{questionText}</Text>
-            {instruction ? (
-              <Text style={[styles.instruction, styles.instructionOnBg]}>{instruction}</Text>
-            ) : null}
-
-            {/* ── Frågebild (om tillgänglig) ── */}
-            {!answered && questionImage && question.type !== 'find-detail' && (
-              <Image source={questionImage} style={styles.questionImage} resizeMode="cover" />
-            )}
 
             {/* ── Svarsalternativ ── */}
             <View key={key}>
-              {question.type === 'multiple-choice' && (
-                <MultipleChoice
-                  question={question}
-                  lang={lang}
-                  onCorrect={handleCorrect}
-                  onWrong={handleWrong}
-                />
-              )}
-              {question.type === 'true-false' && (
-                <TrueFalse
-                  question={question}
-                  lang={lang}
-                  onCorrect={handleCorrect}
-                  onWrong={handleWrong}
-                />
-              )}
-              {question.type === 'sort-order' && (
-                <SortOrder
-                  question={question}
-                  lang={lang}
-                  onCorrect={handleCorrect}
-                  onWrong={handleWrong}
-                />
-              )}
-              {question.type === 'find-detail' && (
-                <FindDetail
-                  question={question}
-                  lang={lang}
-                  onCorrect={handleCorrect}
-                  onWrong={handleWrong}
-                />
-              )}
+              <MultipleChoice
+                question={question}
+                lang={lang}
+                onCorrect={handleCorrect}
+                onWrong={handleWrong}
+              />
             </View>
 
             {/* ── Resultat-kort ── */}
@@ -791,48 +494,7 @@ const styles = StyleSheet.create({
   },
 
   // ── Frågebild ────────────────────────────────────────────────────────────────
-  questionImage: {
-    width: '100%',
-    height: hp(16),
-    borderRadius: wp(3),
-    marginBottom: hp(1.7),
-  },
 
-  instruction: {
-    fontSize: fs(13),
-    fontWeight: '600',
-    color: MUTED,
-    marginTop: -hp(1),
-    marginBottom: hp(1.7),
-    lineHeight: fs(19),
-  },
-  instructionOnBg: {color: 'rgba(255,255,255,0.85)'},
-
-  // ── Hitta-detalj ───────────────────────────────────────────────────────────────
-  findDetailWrap: {
-    width: '100%',
-    height: hp(22),
-    borderRadius: wp(3),
-    overflow: 'hidden',
-    backgroundColor: '#fff',
-    marginBottom: hp(1.7),
-  },
-  findDetailImage: {
-    width: '100%',
-    height: '100%',
-  },
-  findDetailTap: {
-    position: 'absolute',
-    backgroundColor: 'rgba(231, 76, 60, 0.85)',
-    borderWidth: 2,
-    borderColor: '#fff',
-  },
-  unsupportedText: {
-    fontSize: fs(13),
-    color: MUTED,
-    marginBottom: hp(1.7),
-    textAlign: 'center',
-  },
 
   // ── Svarsknapp ───────────────────────────────────────────────────────────────
   optionBtn: {
@@ -849,58 +511,6 @@ const styles = StyleSheet.create({
   optionText: {fontSize: fs(14), color: DARK, fontWeight: '500', flex: 1},
 
   // ── Ja / Nej ─────────────────────────────────────────────────────────────────
-  tfRow: {flexDirection: 'row', gap: wp(2.5), marginBottom: hp(1)},
-  tfBtn: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 1.5,
-    borderColor: BORDER,
-    borderRadius: wp(3.5),
-    paddingVertical: hp(2.7),
-    backgroundColor: '#fff',
-  },
-  tfText: {fontSize: fs(17), fontWeight: '800', color: DARK},
-
-  // ── Sortera ──────────────────────────────────────────────────────────────────
-  sortHint: {fontSize: fs(12), color: MUTED, marginBottom: hp(1.2)},
-  sortBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    borderWidth: 1.5,
-    borderColor: BORDER,
-    borderRadius: wp(3),
-    paddingVertical: hp(1.2),
-    paddingHorizontal: wp(3),
-    marginBottom: hp(1),
-    backgroundColor: '#fff',
-  },
-  sortPicked:   {borderColor: GOLD, backgroundColor: '#FFF8E1'},
-  sortCorrect:  {borderColor: GREEN, backgroundColor: GREEN},
-  sortWrong:    {borderColor: RED,   backgroundColor: RED},
-  sortNum: {
-    width: wp(6.5),
-    height: wp(6.5),
-    borderRadius: wp(3.25),
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: wp(3),
-  },
-  sortNumText:  {color: '#fff', fontSize: fs(12), fontWeight: '800'},
-  sortItemText: {fontSize: fs(14), fontWeight: '500', flex: 1, color: DARK},
-  sortItemTextActive: {color: '#fff'},
-
-  // ── Resultat-kort ─────────────────────────────────────────────────────────────
-  resultArea: {
-    alignItems: 'center',
-    backgroundColor: 'rgba(255,255,255,0.78)',
-    borderRadius: wp(3.5),
-    borderWidth: 1.5,
-    borderColor: GOLD,
-    paddingVertical: hp(3),
-    paddingHorizontal: wp(4),
-    marginBottom: hp(1.7),
-  },
   resultCircle: {
     width: wp(18),
     height: wp(18),

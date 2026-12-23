@@ -148,7 +148,7 @@ const strings = {
     gpsOnLocationText: 'Du är på platsen · 3× poäng',
     // CategoryScreen
     categoryTitle: 'Välj din kategori',
-    categoryHint: 'Välj 1–3 kategorier',
+    categoryHint: 'Välj en eller flera',
     catKandisar: 'Kändisar & Profiler',
     catHistoria: 'Händelser & Historia',
     catPlatser: 'Platser & Landmärken',
@@ -276,7 +276,7 @@ const strings = {
     gpsOnLocationText: 'You\'re at the location · 3× points',
     // CategoryScreen
     categoryTitle: 'Choose category',
-    categoryHint: 'Choose 1–3 categories',
+    categoryHint: 'Choose one or more',
     catKandisar: 'Celebrities & Profiles',
     catHistoria: 'Events & History',
     catPlatser: 'Places & Landmarks',
@@ -403,7 +403,7 @@ const strings = {
     gpsOnLocationText: 'Du bist vor Ort · 3× Punkte',
     // CategoryScreen
     categoryTitle: 'Kategorie wählen',
-    categoryHint: 'Wähle 1–3 Kategorien',
+    categoryHint: 'Wähle eine oder mehrere',
     catKandisar: 'Prominente & Profile',
     catHistoria: 'Ereignisse & Geschichte',
     catPlatser: 'Orte & Sehenswürdigkeiten',

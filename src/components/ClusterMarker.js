@@ -1,6 +1,6 @@
-import React, {useEffect, useMemo, useRef, useState} from 'react';
+import React, {useMemo} from 'react';
 import {View, Text} from 'react-native';
-import {Marker} from 'react-native-maps';
+import {Marker} from '@maplibre/maplibre-react-native';
 
 const GOLD = '#C8A840';
 const GOLD_DARK = '#7A5A00';
@@ -16,24 +16,6 @@ function getCounterIcon(count) {
 }
 
 export default function ClusterMarker({coordinate, count, size, onPress}) {
-  const [tracksViewChanges, setTracksViewChanges] = useState(true);
-  const prevKey = useRef(`${count}-${size}`);
-
-  useEffect(() => {
-    const timer = setTimeout(() => setTracksViewChanges(false), 500);
-    return () => clearTimeout(timer);
-  }, []);
-
-  useEffect(() => {
-    const newKey = `${count}-${size}`;
-    if (newKey !== prevKey.current) {
-      prevKey.current = newKey;
-      setTracksViewChanges(true);
-      const timer = setTimeout(() => setTracksViewChanges(false), 500);
-      return () => clearTimeout(timer);
-    }
-  }, [count, size]);
-
   const iconSize = size * 0.55;
   const plusSize = size * 0.22;
 
@@ -80,10 +62,9 @@ export default function ClusterMarker({coordinate, count, size, onPress}) {
 
   return (
     <Marker
-      coordinate={coordinate}
+      lngLat={[coordinate.longitude, coordinate.latitude]}
       onPress={onPress}
-      anchor={{x: 0.5, y: 0.5}}
-      tracksViewChanges={tracksViewChanges}>
+      anchor="center">
       <View style={containerStyle}>
         <Text style={iconStyle}>
           {getCounterIcon(count)}

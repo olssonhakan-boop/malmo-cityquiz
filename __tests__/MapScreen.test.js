@@ -27,11 +27,6 @@ jest.mock('react-native-haptic-feedback', () => ({
   },
 }));
 
-jest.mock('../src/utils/questionImages', () => ({
-  __esModule: true,
-  default: {},
-}));
-
 jest.mock('../src/utils/sound', () => ({
   playClick: jest.fn(),
   playCorrect: jest.fn(),
@@ -40,16 +35,11 @@ jest.mock('../src/utils/sound', () => ({
   initSounds: jest.fn(),
 }));
 
-jest.mock('react-native-maps', () => {
+jest.mock('@maplibre/maplibre-react-native', () => {
   const React = require('react');
   const {View} = require('react-native');
-  function MapView(props) {
-    return React.createElement(View, {style: props.style}, props.children);
-  }
-  function Marker(props) {
-    return React.createElement(View, {onPress: props.onPress, style: {}});
-  }
-  return {__esModule: true, default: MapView, Marker};
+  const Ruta = ({children}) => React.createElement(View, {}, children);
+  return {__esModule: true, Map: Ruta, Camera: () => null, Marker: Ruta};
 });
 
 jest.mock('../src/components/QuizMarker', () => ({
@@ -103,6 +93,7 @@ const testLocation = {
   questions: [
     {
       id: 'q1',
+      category: 'historia',
       type: 'multiple-choice',
       prompt: {sv: 'Vad heter torget?'},
       options: [

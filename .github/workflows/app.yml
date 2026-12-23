@@ -18,7 +18,33 @@ jobs:
         with: { distribution: temurin, java-version: 17 }
       - run: npm ci
       - run: npm test
+      - run: npx eslint src App.js --max-warnings 0
       - name: Bygg appen
-        run: cd android && chmod +x gradlew && ./gradlew assembleRelease --no-daemon -q && cp app/build/outputs/apk/release/app-release.apk ../Malmo-CityQuiz.apk && ls -la ..
+        env: { APP_VERSION_CODE: "${{ github.run_number }}" }
+        run: cd android && chmod +x gradlew && ./gradlew assembleRelease --no-daemon -q && cp app/build/outputs/apk/release/app-release.apk ../Malmo-CityQuiz.apk && ls -la ../*.apk
       - uses: actions/upload-artifact@v4
         with: { name: Malmo-CityQuiz, path: Malmo-CityQuiz.apk, retention-days: 30 }
+  # Provar appen på en virtuell telefon som står på Stortorget.
+  telefon:
+    needs: apk
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: Malmo-CityQuiz }
+      - name: Snabbare emulator
+        run: echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules && sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - run: pip install pillow
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          cores: 4
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
+          script: python3 scripts/telefon.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: skarmbilder, path: '*.png', retention-days: 30 }

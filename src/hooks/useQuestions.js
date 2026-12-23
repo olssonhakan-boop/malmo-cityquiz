@@ -1,75 +1,27 @@
-import { useState, useEffect } from 'react';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import {useState} from 'react';
+import {useLocations} from './useLocations';
 
-// Change this URL to your GitHub raw questions.json URL after uploading
-// Example: 'https://raw.githubusercontent.com/olssonhakan-boop/malmo-cityquiz/main/questions.json'
-const QUESTIONS_URL = 'https://raw.githubusercontent.com/olssonhakan-boop/malmo-cityquiz/main/questions.json';
-const CACHE_KEY = 'malmo_questions_cache';
-const CACHE_TTL = 1000 * 60 * 60; // 1 hour
+const SPRAK = ['sv', 'en', 'de'];
+const perSprak = f => Object.fromEntries(SPRAK.map(l => [l, f(l)]));
 
-// Fallback: local questions used if network is unavailable and no cache exists
-const LOCAL_QUESTIONS = require('../../questions.json');
+/** Soffquizet: alla frågor från alla platser. */
+export function tillSoffan(locations) {
+  return locations.flatMap(p =>
+    p.questions.map(q => ({
+      id: q.id,
+      category: q.category,
+      title: p.latitude === null ? null : p.title,
+      question: q.prompt,
+      options: perSprak(l => q.options.map(o => o.label[l])),
+      correctAnswer: q.options.find(o => o.id === q.correctOptionId).label,
+      funFact: q.fact,
+    })),
+  );
+}
 
 export function useQuestions() {
-  const [questions, setQuestions] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
-
-  useEffect(() => {
-    async function fetchAndCache() {
-      const res = await fetch(QUESTIONS_URL);
-      if (!res.ok) throw new Error('HTTP ' + res.status);
-      const data = await res.json();
-      setQuestions(data);
-      await AsyncStorage.setItem(CACHE_KEY, JSON.stringify({ data, timestamp: Date.now() }));
-    }
-
-    async function load() {
-      setLoading(true);
-      setError(null);
-      try {
-        const cached = await AsyncStorage.getItem(CACHE_KEY);
-        if (cached) {
-          const { data, timestamp } = JSON.parse(cached);
-          if (Date.now() - timestamp < CACHE_TTL) {
-            setQuestions(data);
-            setLoading(false);
-            fetchAndCache().catch(() => {});
-            return;
-          }
-        }
-        await fetchAndCache();
-      } catch (err) {
-        const fallback = await AsyncStorage.getItem(CACHE_KEY).catch(() => null);
-        if (fallback) {
-          setQuestions(JSON.parse(fallback).data);
-        } else {
-          setQuestions(LOCAL_QUESTIONS);
-        }
-        setError('offline');
-      } finally {
-        setLoading(false);
-      }
-    }
-
-    load();
-  }, []);
-
-  const reload = async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const res = await fetch(QUESTIONS_URL);
-      if (!res.ok) throw new Error('HTTP ' + res.status);
-      const data = await res.json();
-      setQuestions(data);
-      await AsyncStorage.setItem(CACHE_KEY, JSON.stringify({ data, timestamp: Date.now() }));
-    } catch (err) {
-      setError('offline');
-      setQuestions(LOCAL_QUESTIONS);
-    }
-    setLoading(false);
-  };
-
-  return { questions, loading, error, reload };
+  const {locations} = useLocations();
+  // Listan låses när quizet öppnas, så att den inte byts mitt i en omgång
+  const [questions] = useState(() => tillSoffan(locations));
+  return {questions, loading: false};
 }

@@ -27,11 +27,6 @@ jest.mock('react-native-haptic-feedback', () => ({
   },
 }));
 
-jest.mock('../src/utils/questionImages', () => ({
-  __esModule: true,
-  default: {},
-}));
-
 jest.mock('../src/utils/sound', () => ({
   playClick: jest.fn(),
   playCorrect: jest.fn(),
