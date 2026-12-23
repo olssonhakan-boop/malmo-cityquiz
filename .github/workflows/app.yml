@@ -1,0 +1,24 @@
+# Bygger appen (APK) och provar den på en virtuell telefon när något ändras.
+name: Malmö CityQuiz
+on:
+  push:
+    branches: [claude/cityquiz-fixad]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - run: npm ci
+      - run: npm test
+      - name: Bygg appen
+        run: cd android && chmod +x gradlew && ./gradlew assembleRelease --no-daemon -q && cp app/build/outputs/apk/release/app-release.apk ../Malmo-CityQuiz.apk && ls -la ..
+      - uses: actions/upload-artifact@v4
+        with: { name: Malmo-CityQuiz, path: Malmo-CityQuiz.apk, retention-days: 30 }
