@@ -213,6 +213,7 @@ export default function MapScreen({lang, selectedCategories, onGoHome, onGoInfo,
     setScore(prev => {
       const newScore = prev + earned;
       AsyncStorage.setItem(SCORE_KEY, String(newScore));
+      console.log('CITYQUIZ poäng', newScore);
       return newScore;
     });
   }

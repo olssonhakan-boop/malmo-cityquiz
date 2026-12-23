@@ -24,6 +24,8 @@ def bild(namn):
 
 
 def texter():
+    # Tas bort först: när något rör sig hela tiden går skärmen inte att läsa, och då ska gammal text inte användas
+    adb("shell", "rm", "-f", "/sdcard/u.xml")
     adb("shell", "uiautomator", "dump", "/sdcard/u.xml")
     x = adb("exec-out", "cat", "/sdcard/u.xml").decode("utf8", "ignore")
     ut = []
@@ -143,14 +145,14 @@ if not har(r"^\+30$"):
     fel("30 poäng visas inte")
 tryck("Nästa fråga", 20)
 print("Svarade på:", svara())
-for _ in range(5):  # knappen glider in, så första trycket kan missa
+for _ in range(4):
     time.sleep(2)
     if not har("^Stäng$"):
         break
     tryck("^Stäng$")
-time.sleep(2)
-if not har("^60$"):
+if not re.search(r"CITYQUIZ poäng'?, 60", logg()):
     fel("poängen ska vara 60 efter två rätta svar på plats")
+time.sleep(4)
 bild("8-karta-efter")
 adb("shell", "input", "keyevent", "BACK")
 vanta("Quiz i soffan", 30)
