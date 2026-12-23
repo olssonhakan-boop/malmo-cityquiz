@@ -105,7 +105,7 @@ function makeStyles(width, height) {
 
     langWrapper: {
       position: 'absolute',
-      top: hp(18),
+      top: hp(19.2),
       right: pad,
     },
 

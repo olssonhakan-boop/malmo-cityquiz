@@ -126,7 +126,7 @@ print("Ark:", re.findall(r"CITYQUIZ ark.*", logg()))
 # Appen ska ha flyttat kartan till Stortorget. Statyn är mitt på skärmen, under den blå pricken.
 b = Image.open("5-karta.png")
 B, H = b.size
-for dy in (0, -60, 60, -130, 130):
+for dy in (0, 70, -50, 140):
     adb("shell", "input", "tap", str(B // 2), str(H // 2 + dy))
     time.sleep(3)
     if har("Fråga 1 av"):

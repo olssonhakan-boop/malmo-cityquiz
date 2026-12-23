@@ -7,6 +7,7 @@ import {
   ImageBackground,
   StatusBar,
   SafeAreaView,
+  ScrollView,
   useWindowDimensions,
 } from 'react-native';
 import {t, categoryLabel} from '../utils/i18n';
@@ -39,6 +40,7 @@ export default function InfoScreen({lang, categories, onStart}) {
         <View style={s.overlay} />
         <SafeAreaView style={s.safe}>
 
+          <ScrollView style={s.scroll} contentContainerStyle={s.scrollContent} showsVerticalScrollIndicator={false}>
           <Text style={s.title}>{t(lang, 'infoTitle')}</Text>
           <Text style={s.subtitle}>{t(lang, 'infoSubtitle')}</Text>
 
@@ -105,6 +107,8 @@ export default function InfoScreen({lang, categories, onStart}) {
             </View>
           </View>
 
+          </ScrollView>
+
           {/* CTA */}
           <View style={s.btnRow}>
             <TouchableOpacity style={s.goldBtn} onPress={onStart} activeOpacity={0.85}>
@@ -134,8 +138,10 @@ function makeStyles(width, height) {
     safe: {
       flex: 1,
       paddingHorizontal: wp(5),
-      justifyContent: 'center',
+      paddingTop: (StatusBar.currentHeight || 40) + hp(1.5),
     },
+    scroll: {flex: 1},
+    scrollContent: {flexGrow: 1, justifyContent: 'center'},
 
     title: {
       fontSize: fs(24),

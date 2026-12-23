@@ -44,7 +44,7 @@ function getMarkerSize(latitudeDelta) {
 // Klustringslogik: slår ihop markörer som är nära varandra vid given zoom.
 // Använder haversine-avstånd i meter så longitud-skalningen hanteras korrekt.
 function clusterLocations(locations, latitudeDelta) {
-  const mergeDistance = latitudeDelta * 0.12 * 111000; // meters
+  const mergeDistance = latitudeDelta * 0.055 * 111000; // meter: ungefär en markörs bredd
   const used = new Set();
   const clusters = [];
 
@@ -257,7 +257,7 @@ export default function MapScreen({lang, selectedCategories, onGoHome, onGoInfo,
       const mitt = [userLocation.longitude, userLocation.latitude];
       // Utanför Malmö: visa staden i stället för där man råkar vara
       if (getDistance(mitt[1], mitt[0], MALMO_CENTER[1], MALMO_CENTER[0]) < 15000) {
-        kamera.current?.flyTo({center: mitt, zoom: 15.5, duration: 1200});
+        kamera.current?.flyTo({center: mitt, zoom: 16.5, duration: 1200});
       }
     }
   }, [mapReady, userLocation]);
