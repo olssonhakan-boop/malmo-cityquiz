@@ -143,7 +143,11 @@ if not har(r"^\+30$"):
     fel("30 poäng visas inte")
 tryck("Nästa fråga", 20)
 print("Svarade på:", svara())
-tryck("^Stäng$")
+for _ in range(5):  # knappen glider in, så första trycket kan missa
+    time.sleep(2)
+    if not har("^Stäng$"):
+        break
+    tryck("^Stäng$")
 time.sleep(2)
 if not har("^60$"):
     fel("poängen ska vara 60 efter två rätta svar på plats")
