@@ -49,7 +49,13 @@ def fel(varfor):
 def vanta(monster, sek=60):
     slut = time.time() + sek
     while time.time() < slut:
-        for t in texter():
+        ts = texter()
+        # Den virtuella telefonens egna program hänger sig ibland vid uppstart
+        if any("isn't responding" in t[0] for t in ts):
+            for t in ts:
+                if t[0] == "Wait":
+                    adb("shell", "input", "tap", str(t[1]), str(t[2]))
+        for t in ts:
             if re.search(monster, t[0]):
                 return t
         time.sleep(1.5)
@@ -87,11 +93,11 @@ adb("install", "-r", "Malmo-CityQuiz.apk")
 adb("shell", "settings", "put", "global", "hide_error_dialogs", "1")
 adb("shell", "pm", "grant", APP, "android.permission.ACCESS_FINE_LOCATION")
 adb("shell", "pm", "grant", APP, "android.permission.ACCESS_COARSE_LOCATION")
-time.sleep(30)
+time.sleep(75)
 adb("logcat", "-c")
 adb("emu", "geo", "fix", "13.000244", "55.606133")
 adb("shell", "monkey", "-p", APP, "-c", "android.intent.category.LAUNCHER", "1")
-vanta("Starta din Quiz", 90)
+vanta("Starta din Quiz", 180)
 bild("1-start")
 tryck("Starta din Quiz")
 vanta("Quiz på stan")
