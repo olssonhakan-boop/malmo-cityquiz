@@ -73,6 +73,23 @@ def tryck(monster, sek=60):
     return t
 
 
+def startsida(knapp=None, sek=60):
+    """Startsidan rör sig hela tiden och går inte att läsa som text. Den känns igen på den gula knappen."""
+    slut = time.time() + sek
+    while time.time() < slut:
+        b = Image.open(io.BytesIO(adb("exec-out", "screencap", "-p"))).convert("RGB")
+        B, H = b.size
+        p = b.getpixel((B // 2, round(H * 0.76)))
+        if abs(p[0] - 232) + abs(p[1] - 196) + abs(p[2] - 92) < 30:
+            if knapp:
+                x, y = {"stan": (0.5, 0.794), "soffan": (0.5, 0.902), "installningar": (0.885, 0.091)}[knapp]
+                adb("shell", "input", "tap", str(round(B * x)), str(round(H * y)))
+                time.sleep(2.5)
+            return
+        time.sleep(2)
+    fel("startsidan syns inte")
+
+
 def har(monster):
     return any(re.search(monster, t[0]) for t in texter())
 
@@ -101,10 +118,10 @@ time.sleep(75)
 adb("logcat", "-c")
 adb("emu", "geo", "fix", "13.000244", "55.606133")
 adb("shell", "monkey", "-p", APP, "-c", "android.intent.category.LAUNCHER", "1")
-vanta("^Quiz på stan$", 180)
+startsida(sek=180)
 time.sleep(2)
 bild("1-start")
-tryck("^Inställningar$")
+startsida("installningar")
 vanta("Börja om från noll")
 bild("2-installningar")
 tryck("^English$")
@@ -112,7 +129,7 @@ vanta("^Settings$")
 tryck("^Svenska$")
 adb("shell", "input", "keyevent", "BACK")
 time.sleep(2)
-tryck("^Quiz på stan$")
+startsida("stan")
 vanta("Vad vill du ha frågor om")
 bild("3-kategori")
 for k in ("Historia", "Arkitektur & konst", "Kultur & personer", "Mat & kuriosa"):
@@ -163,7 +180,7 @@ if not re.search(r"CITYQUIZ poäng'?, 60", logg()):
 time.sleep(4)
 bild("8-karta-efter")
 adb("shell", "input", "keyevent", "BACK")
-tryck("^Quiz i soffan$", 30)
+startsida("soffan")
 vanta("Fråga 1 av 20")
 bild("9-soffa")
 svara()
@@ -181,7 +198,7 @@ if not har("^19$"):
     fel("resultatet ska vara 19 rätt")
 bild("12-resultat")
 tryck("^Till start$")
-vanta("^Quiz i soffan$", 30)
+startsida()
 if re.search(r"FATAL|AndroidRuntime", logg()):
     fel("appen kraschade")
 print("Telefonen: alla kontroller godkända")
