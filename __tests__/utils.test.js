@@ -9,13 +9,13 @@ jest.mock('@react-native-async-storage/async-storage', () => ({
 }));
 
 import {getDistance, UNLOCK_RADIUS, NEARBY_RADIUS} from '../src/utils/geo';
-import {t, categoryLabel, LANGUAGES} from '../src/utils/i18n';
+import {t, categoryLabel, LANGUAGES, TEXTER} from '../src/utils/i18n';
 import {
   makeProgressId,
   isLocationComplete,
   locationProgress,
 } from '../src/hooks/useLocations';
-import {parseCategories} from '../src/hooks/useCategories';
+import {tillKategori} from '../src/utils/innehall';
 
 describe('geo', () => {
   test('exports sensible radius constants', () => {
@@ -46,13 +46,19 @@ describe('i18n', () => {
   });
 
   test('falls back to Swedish when a key is missing', () => {
-    expect(t('de', 'freeQuestions')).toBe('Malmö-Fragen');
-    expect(t('xx', 'score')).toBe('Poäng');
+    expect(t('de', 'toMap')).toBe('Zur Karte');
+    expect(t('xx', 'points')).toBe('poäng');
+  });
+
+  test('alla texter finns på alla språk', () => {
+    for (const l of ['en', 'de']) {
+      expect(Object.keys(TEXTER[l]).sort()).toEqual(Object.keys(TEXTER.sv).sort());
+    }
   });
 
   test('categoryLabel returns localized labels and falls back to key', () => {
     expect(categoryLabel('en', 'historia')).toBe('History');
-    expect(categoryLabel('sv', 'arkitektur')).toBe('Arkitektur');
+    expect(categoryLabel('sv', 'arkitektur')).toBe('Arkitektur & konst');
     expect(categoryLabel('sv', 'unknown')).toBe('unknown');
   });
 });
@@ -80,15 +86,14 @@ describe('useLocations progress helpers', () => {
   });
 });
 
-describe('useCategories parsing', () => {
-  test('parseCategories converts hex codepoints to icon strings', () => {
-    const raw = {
-      historia: {codepoint: 'e0f0', color: '#C62828'},
-      kuriosa: {codepoint: 'e4f3', color: '#1565C0'},
+describe('kategorier', () => {
+  test('gamla och nya namn i arket blir en av de fyra', () => {
+    const par = {
+      historia: ['Historia', 'historia'],
+      arkitektur: ['Arkitektur & konst', 'arkitektur', 'konst'],
+      kultur: ['Kultur & personer', 'kultur', 'personer', 'musik'],
+      kuriosa: ['Mat & kuriosa', 'kuriosa', 'mat', 'händelser', 'något helt annat'],
     };
-    const parsed = parseCategories(raw);
-    expect(parsed.historia.icon).toBe(String.fromCodePoint(0xe0f0));
-    expect(parsed.historia.color).toBe('#C62828');
-    expect(parsed.kuriosa.icon).toBe(String.fromCodePoint(0xe4f3));
+    Object.entries(par).forEach(([k, namn]) => namn.forEach(n => expect(tillKategori(n)).toBe(k)));
   });
 });

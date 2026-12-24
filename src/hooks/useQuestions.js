@@ -1,27 +1,18 @@
 import {useState} from 'react';
+import {blanda} from '../utils/innehall';
 import {useLocations} from './useLocations';
 
-const SPRAK = ['sv', 'en', 'de'];
-const perSprak = f => Object.fromEntries(SPRAK.map(l => [l, f(l)]));
+export const ANTAL_I_SOFFAN = 20;
 
 /** Soffquizet: alla frågor från alla platser. */
 export function tillSoffan(locations) {
-  return locations.flatMap(p =>
-    p.questions.map(q => ({
-      id: q.id,
-      category: q.category,
-      title: p.latitude === null ? null : p.title,
-      question: q.prompt,
-      options: perSprak(l => q.options.map(o => o.label[l])),
-      correctAnswer: q.options.find(o => o.id === q.correctOptionId).label,
-      funFact: q.fact,
-    })),
-  );
+  return locations.flatMap(p => p.questions.map(q => ({...q, plats: p.latitude === null ? null : p.title})));
 }
 
-export function useQuestions() {
+/** En omgång är låst tills man spelar igen, så att den inte byts när arket hämtas. */
+export function useOmgang() {
   const {locations} = useLocations();
-  // Listan låses när quizet öppnas, så att den inte byts mitt i en omgång
-  const [questions] = useState(() => tillSoffan(locations));
-  return {questions, loading: false};
+  const ny = () => blanda(tillSoffan(locations)).slice(0, ANTAL_I_SOFFAN);
+  const [fragor, setFragor] = useState(ny);
+  return [fragor, () => setFragor(ny())];
 }

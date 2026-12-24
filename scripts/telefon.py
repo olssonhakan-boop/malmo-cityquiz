@@ -5,6 +5,7 @@ from PIL import Image
 APP = "se.unicorndevelopment.malmocityquiz"
 FRAGOR = json.load(open("data/fragor.json"))["fragor"][1:]
 RATT = {r[3]: r[4] for r in FRAGOR}
+FEL = {r[3]: r[5] for r in FRAGOR}
 
 
 def adb(*a):
@@ -12,6 +13,7 @@ def adb(*a):
 
 
 def bild(namn):
+    time.sleep(1)
     d = adb("exec-out", "screencap", "-p")
     open(namn + ".png", "wb").write(d)
     b = Image.open(io.BytesIO(d)).convert("RGB")
@@ -75,12 +77,12 @@ def har(monster):
     return any(re.search(monster, t[0]) for t in texter())
 
 
-def svara():
-    """Svarar rätt på frågan som visas."""
+def svara(fel_svar=False):
+    """Svarar rätt (eller fel) på frågan som visas."""
     slut = time.time() + 40
     while time.time() < slut:
         ts = texter()
-        for f, r in RATT.items():
+        for f, r in (FEL if fel_svar else RATT).items():
             if any(t[0] == f for t in ts):
                 for t in ts:
                     if t[0] == r:
@@ -99,22 +101,28 @@ time.sleep(75)
 adb("logcat", "-c")
 adb("emu", "geo", "fix", "13.000244", "55.606133")
 adb("shell", "monkey", "-p", APP, "-c", "android.intent.category.LAUNCHER", "1")
-vanta("Starta din Quiz", 180)
+vanta("^Quiz på stan$", 180)
+time.sleep(2)
 bild("1-start")
-tryck("Starta din Quiz")
-vanta("Quiz på stan")
-bild("2-valj")
-tryck("Välj stadsvandring")
-vanta("Välj din kategori")
+tryck("^Inställningar$")
+vanta("Börja om från noll")
+bild("2-installningar")
+tryck("^English$")
+vanta("^Settings$")
+tryck("^Svenska$")
+adb("shell", "input", "keyevent", "BACK")
+time.sleep(2)
+tryck("^Quiz på stan$")
+vanta("Vad vill du ha frågor om")
 bild("3-kategori")
-for k in ("Historia", "Konst"):
+for k in ("Historia", "Arkitektur & konst", "Kultur & personer", "Mat & kuriosa"):
     if not har("^" + k + "$"):
         fel("kategorin saknas: " + k)
-tryck("Starta Quiz")
-vanta("Redo att utforska")
-bild("4-info")
-tryck("Sätt igång")
-vanta("^avklarade$")
+tryck("^Starta$")
+vanta("Så fungerar det")
+bild("4-hjalp")
+tryck("^Till kartan$")
+vanta("^platser klara$")
 for _ in range(30):
     adb("emu", "geo", "fix", "13.000244", "55.606133")
     if "CITYQUIZ karta klar" in logg():
@@ -136,37 +144,44 @@ for dy in (0, 70, -50, 140):
 else:
     fel("markören gick inte att trycka på")
 bild("6-fraga")
-if not har("Du är på platsen"):
+if not har("Du är på plats"):
     fel("GPS-bonusen visas inte fast telefonen står på platsen")
 print("Svarade på:", svara())
-vanta(r"^\+30$|Rätt svar")
+vanta("^Rätt svar!$")
 bild("7-svar")
-if not har(r"^\+30$"):
+if not har(r"^\+30 poäng$"):
     fel("30 poäng visas inte")
-tryck("Nästa fråga", 20)
+tryck("^Nästa fråga$", 20)
 print("Svarade på:", svara())
 for _ in range(4):
     time.sleep(2)
-    if not har("^Stäng$"):
+    if not har("^Till kartan$"):
         break
-    tryck("^Stäng$")
+    tryck("^Till kartan$")
 if not re.search(r"CITYQUIZ poäng'?, 60", logg()):
     fel("poängen ska vara 60 efter två rätta svar på plats")
 time.sleep(4)
 bild("8-karta-efter")
 adb("shell", "input", "keyevent", "BACK")
-vanta("Quiz i soffan", 30)
-tryck("Spela hemifrån")
+tryck("^Quiz i soffan$", 30)
 vanta("Fråga 1 av 20")
 bild("9-soffa")
-for i in range(3):
+svara()
+bild("10-soffa-svar")
+tryck("^Nästa fråga$")
+svara(fel_svar=True)
+vanta("^Fel svar$")
+bild("11-fel-svar")
+tryck("^Nästa fråga$")
+for i in range(3, 21):
     svara()
-    if i == 0:
-        bild("10-soffa-svar")
-    tryck("Nästa fråga")
-vanta("Fråga 4 av 20")
-adb("shell", "input", "keyevent", "BACK")
-vanta("Quiz i soffan", 30)
+    tryck("^Nästa fråga$" if i < 20 else "^Se resultatet$")
+vanta("^rätt av 20$")
+if not har("^19$"):
+    fel("resultatet ska vara 19 rätt")
+bild("12-resultat")
+tryck("^Till start$")
+vanta("^Quiz i soffan$", 30)
 if re.search(r"FATAL|AndroidRuntime", logg()):
     fel("appen kraschade")
 print("Telefonen: alla kontroller godkända")

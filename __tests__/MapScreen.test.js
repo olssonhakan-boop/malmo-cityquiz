@@ -1,7 +1,7 @@
 jest.mock('@react-native-async-storage/async-storage', () => ({
   __esModule: true,
   default: {
-    getItem: jest.fn(),
+    getItem: jest.fn(() => Promise.resolve(null)),
     setItem: jest.fn(),
     removeItem: jest.fn(),
     multiGet: jest.fn(),
@@ -80,7 +80,7 @@ jest.mock('@react-native-community/geolocation', () => ({
 
 import React from 'react';
 import TestRenderer, {act} from 'react-test-renderer';
-import {Text, PermissionsAndroid} from 'react-native';
+import {Text, TouchableOpacity, PermissionsAndroid} from 'react-native';
 import MapScreen from '../src/screens/MapScreen';
 import QuizModal from '../src/components/QuizModal';
 
@@ -114,6 +114,7 @@ jest.mock('../src/hooks/useLocations', () => ({
     error: null,
     reload: jest.fn(),
   }),
+  makeProgressId: (a, b) => `${a}:${b}`,
   isLocationComplete: (location, completedIds) =>
     location.questions.every(q => completedIds.has(`${location.id}:${q.id}`)),
 }));
@@ -126,10 +127,11 @@ function getAllText(root) {
   });
 }
 
-describe('MapScreen toast', () => {
+describe('MapScreen', () => {
   beforeEach(() => {
     jest.useFakeTimers();
     jest.clearAllMocks();
+    jest.spyOn(console, 'log').mockImplementation(() => {});
     PermissionsAndroid.request = jest.fn(() => new Promise(() => {}));
   });
 
@@ -138,36 +140,26 @@ describe('MapScreen toast', () => {
     jest.useRealTimers();
   });
 
-  test('shows a toast with +10 points after answering and closing the modal', () => {
+  test('poängen sparas, och när allt är klart visas resultatet', async () => {
     let renderer;
-    act(() => {
+    await act(async () => {
       renderer = TestRenderer.create(
-        <MapScreen
-          lang="sv"
-          selectedCategories={[]}
-          onGoHome={jest.fn()}
-          onGoInfo={jest.fn()}
-          soundEnabled
-        />,
+        <MapScreen lang="sv" selectedCategories={[]} onGoHome={jest.fn()} onGoInfo={jest.fn()} soundEnabled hapticEnabled />,
       );
     });
     const root = renderer.root;
+    expect(getAllText(root)).toContain('0 av 1');
 
-    const modal = root.findByType(QuizModal);
+    act(() => root.findAll(n => n.props.status === 'far')[0].props.onPress());
+    act(() => root.findByType(QuizModal).props.onCompleteQuestion('loc1:q1'));
+    expect(getAllText(root)).toEqual(expect.arrayContaining(['10', '1 av 1']));
+    act(() => root.findByType(QuizModal).props.onClose());
+    expect(getAllText(root)).toEqual(expect.arrayContaining(['Du har klarat allt!', '10', 'Spela igen']));
 
-    act(() => modal.props.onCompleteQuestion('loc1:q1'));
-    act(() => modal.props.onClose());
-
-    act(() => {
-      jest.advanceTimersByTime(400);
-    });
-
-    const texts = getAllText(root);
-    expect(texts.some(t => t.includes('+10'))).toBe(true);
-    expect(texts.some(t => t.includes('poäng'))).toBe(true);
-
-    act(() => {
-      renderer.unmount();
-    });
+    // Spela igen: frågorna öppnas på nytt, poängen är kvar
+    const igen = root.findAllByType(TouchableOpacity).find(b => getAllText(b).includes('Spela igen'));
+    act(() => igen.props.onPress());
+    expect(getAllText(root)).toEqual(expect.arrayContaining(['10', '0 av 1']));
+    act(() => renderer.unmount());
   });
 });

@@ -127,26 +127,25 @@ describe('QuizModal', () => {
     expect(playCorrect).toHaveBeenCalled();
   });
 
-  test('shows 30 points and GPS bonus badge when answered correctly on location', () => {
+  test('visar 30 poäng på plats', () => {
     const root = renderModal({isOnLocation: true});
+    expect(getAllText(root)).toContain('Du är på plats: 30 poäng!');
 
     pressButton(root, 'Stortorget');
     act(() => jest.runAllTimers());
 
     const texts = getAllText(root);
-    expect(texts).toContain('+30');
-    expect(texts).toContain('GPS-bonus! 3× poäng');
+    expect(texts).toContain('+30 poäng');
   });
 
-  test('shows 10 points and no GPS badge when answered correctly off location', () => {
+  test('visar 10 poäng när man inte är på plats', () => {
     const root = renderModal({isOnLocation: false});
 
     pressButton(root, 'Stortorget');
     act(() => jest.runAllTimers());
 
     const texts = getAllText(root);
-    expect(texts).toContain('+10');
-    expect(texts).not.toContain('GPS-bonus! 3× poäng');
+    expect(texts).toContain('+10 poäng');
   });
 
   test('går vidare till nästa fråga på samma plats', () => {
@@ -172,11 +171,11 @@ describe('QuizModal', () => {
     });
     pressButton(r.root, 'Stortorget');
     act(() => r.update(visa()));
-    expect(pressButton(r.root, 'Nästa fråga →')).toBe(true);
+    expect(pressButton(r.root, 'Nästa fråga')).toBe(true);
     expect(getAllText(r.root)).toContain('Andra frågan?');
     pressButton(r.root, 'Stortorget');
     act(() => r.update(visa()));
-    expect(getAllText(r.root)).toContain('Stäng');
+    expect(getAllText(r.root)).toContain('Till kartan');
   });
 
   test('plays wrong sound on incorrect answer', () => {
@@ -186,5 +185,21 @@ describe('QuizModal', () => {
     act(() => jest.runAllTimers());
 
     expect(playWrong).toHaveBeenCalled();
+    expect(getAllText(root)).toEqual(expect.arrayContaining(['Fel svar', 'Rätt svar är:', 'Stortorget']));
+  });
+
+  test('avstängd vibration gäller även här', () => {
+    const root = renderModal({hapticEnabled: false});
+    pressButton(root, 'Stortorget');
+    expect(playCorrect).toHaveBeenCalledWith(true, false);
+  });
+
+  test('två fel svar i rad leder tillbaka till kartan, inte runt i en ring', () => {
+    const plats = makeLocation();
+    const root = renderModal({location: {...plats, questions: [plats.questions[0], {...plats.questions[0], id: 'q2'}]}});
+    pressButton(root, 'Lilla torg');
+    expect(pressButton(root, 'Nästa fråga')).toBe(true);
+    pressButton(root, 'Lilla torg');
+    expect(getAllText(root)).toContain('Till kartan');
   });
 });

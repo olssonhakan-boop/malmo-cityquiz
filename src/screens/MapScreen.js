@@ -1,27 +1,18 @@
-import React, {useState, useEffect, useCallback, useMemo, useRef} from 'react';
-import {
-  View,
-  Text,
-  Alert,
-  TouchableOpacity,
-  StyleSheet,
-  ActivityIndicator,
-  SafeAreaView,
-  StatusBar,
-  PermissionsAndroid,
-  Animated,
-} from 'react-native';
-
-const STATUS_BAR_H = StatusBar.currentHeight ?? 24;
+import React, {useState, useEffect, useMemo, useRef} from 'react';
+import {Alert, PermissionsAndroid, StatusBar, StyleSheet, Text, View} from 'react-native';
 import Geolocation from '@react-native-community/geolocation';
 import {Map as Karta, Camera, GeoJSONSource, Layer} from '@maplibre/maplibre-react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import {getDistance, UNLOCK_RADIUS, NEARBY_RADIUS} from '../utils/geo';
 import {t} from '../utils/i18n';
-import {useLocations, isLocationComplete} from '../hooks/useLocations';
+import {useLocations, isLocationComplete, makeProgressId} from '../hooks/useLocations';
 import {valjKategorier} from '../utils/innehall';
-import QuizModal from '../components/QuizModal';
+import {FARG, useMatt} from '../tema';
+import {playSuccess} from '../utils/sound';
+import {RundKnapp} from '../components/Delar';
+import Resultat, {raknaPerKategori} from '../components/Resultat';
+import QuizModal, {POANG, POANG_PA_PLATS} from '../components/QuizModal';
 import FreeQuestionsPanel from '../components/FreeQuestionsPanel';
 import QuizMarker from '../components/QuizMarker';
 import ClusterMarker from '../components/ClusterMarker';
@@ -30,8 +21,6 @@ const MALMO_CENTER = [13.0, 55.6045]; // longitud, latitud
 const KARTSTIL = 'https://tiles.openfreemap.org/styles/liberty'; // fri karta, behöver ingen nyckel
 const PROGRESS_KEY = 'malmo_progress';
 const SCORE_KEY = 'malmo_score';
-const BASE_POINTS = 10;
-const GPS_MULTIPLIER = 3;
 
 // Zoom-nivåer: latitudeDelta → markörsstorlek (0 = dölj)
 function getMarkerSize(latitudeDelta) {
@@ -72,7 +61,17 @@ function clusterLocations(locations, latitudeDelta) {
   return clusters;
 }
 
-export default function MapScreen({lang, selectedCategories, onGoHome, onGoInfo, soundEnabled}) {
+function Tal({tal, text}) {
+  const {s} = useMatt();
+  return (
+    <View style={styles.tal}>
+      <Text style={{fontSize: s(31), lineHeight: s(36), fontWeight: '800', color: FARG.ljusguld}}>{tal}</Text>
+      <Text style={{fontSize: s(17), fontWeight: '600', color: '#fff'}}>{text}</Text>
+    </View>
+  );
+}
+
+export default function MapScreen({lang, selectedCategories, onGoHome, onGoInfo, soundEnabled, hapticEnabled}) {
   const [userLocation, setUserLocation] = useState(null);
   const [completedIds, setCompletedIds] = useState(new Set());
   const [score, setScore] = useState(0);
@@ -81,23 +80,12 @@ export default function MapScreen({lang, selectedCategories, onGoHome, onGoInfo,
   const [modalVisible, setModalVisible] = useState(false);
   const [latitudeDelta, setLatitudeDelta] = useState(0.04);
   const [mapReady, setMapReady] = useState(false);
-  const [toast, setToast] = useState({visible: false, message: '', points: 0});
+  const [inlast, setInlast] = useState(false);
+  const {s, topp, botten} = useMatt();
   const kamera = useRef(null);
   const hasCenteredOnUser = useRef(false);
-  const lastEarned = useRef(0);
-  const showToastOnClose = useRef(false);
-  const toastAnim = useRef(new Animated.Value(0)).current;
-  const toastShowTimer = useRef(null);
-  const toastHideTimer = useRef(null);
 
-  useEffect(() => {
-    return () => {
-      if (toastShowTimer.current) { clearTimeout(toastShowTimer.current); }
-      if (toastHideTimer.current) { clearTimeout(toastHideTimer.current); }
-    };
-  }, []);
-
-  const {locations, loading, error, reload} = useLocations();
+  const {locations} = useLocations();
 
   const filteredLocations = useMemo(
     () => valjKategorier(locations, selectedCategories),
@@ -119,6 +107,7 @@ export default function MapScreen({lang, selectedCategories, onGoHome, onGoInfo,
       ]);
       if (progressVal) setCompletedIds(new Set(JSON.parse(progressVal)));
       if (scoreVal) setScore(parseScore(scoreVal));
+      setInlast(true);
     }
     loadStored();
   }, []);
@@ -128,9 +117,10 @@ export default function MapScreen({lang, selectedCategories, onGoHome, onGoInfo,
     return Number.isNaN(parsed) ? 0 : parsed;
   }
 
-  const saveProgress = useCallback(newSet => {
-    AsyncStorage.setItem(PROGRESS_KEY, JSON.stringify([...newSet]));
-  }, []);
+  function sparaKlara(nya) {
+    setCompletedIds(nya);
+    AsyncStorage.setItem(PROGRESS_KEY, JSON.stringify([...nya]));
+  }
 
   useEffect(() => {
     let watchId = null;
@@ -200,54 +190,18 @@ export default function MapScreen({lang, selectedCategories, onGoHome, onGoInfo,
   }
 
   function handleCompleteQuestion(progressId) {
-    setCompletedIds(prev => {
-      const newSet = new Set(prev);
-      newSet.add(progressId);
-      saveProgress(newSet);
-      return newSet;
-    });
-
-    const earned = isOnLocation ? BASE_POINTS * GPS_MULTIPLIER : BASE_POINTS;
-    lastEarned.current = earned;
-    showToastOnClose.current = true;
-    setScore(prev => {
-      const newScore = prev + earned;
-      AsyncStorage.setItem(SCORE_KEY, String(newScore));
-      console.log('CITYQUIZ poäng', newScore);
-      return newScore;
-    });
-  }
-
-  function showToast(earned) {
-    const message = earned === BASE_POINTS * GPS_MULTIPLIER
-      ? `+${earned} ${t(lang, 'pointsEarned')} — ${t(lang, 'gpsBonus')}`
-      : `+${earned} ${t(lang, 'pointsEarned')}`;
-    setToast({visible: true, message, points: earned});
-    Animated.timing(toastAnim, {
-      toValue: 1,
-      duration: 300,
-      useNativeDriver: true,
-    }).start();
-    if (toastHideTimer.current) { clearTimeout(toastHideTimer.current); }
-    toastHideTimer.current = setTimeout(() => {
-      Animated.timing(toastAnim, {
-        toValue: 0,
-        duration: 300,
-        useNativeDriver: true,
-      }).start(() => setToast({visible: false, message: '', points: 0}));
-    }, 2500);
+    sparaKlara(new Set(completedIds).add(progressId));
+    const nya = score + (isOnLocation ? POANG_PA_PLATS : POANG);
+    setScore(nya);
+    AsyncStorage.setItem(SCORE_KEY, String(nya));
+    console.log('CITYQUIZ poäng', nya);
   }
 
   function handleCloseModal() {
     setModalVisible(false);
     setSelectedLocation(null);
-    if (showToastOnClose.current && lastEarned.current > 0) {
-      if (toastShowTimer.current) { clearTimeout(toastShowTimer.current); }
-      toastShowTimer.current = setTimeout(() => {
-        showToast(lastEarned.current);
-        lastEarned.current = 0;
-        showToastOnClose.current = false;
-      }, 350);
+    if (alltKlart) {
+      playSuccess(soundEnabled, hapticEnabled);
     }
   }
 
@@ -277,37 +231,36 @@ export default function MapScreen({lang, selectedCategories, onGoHome, onGoInfo,
     });
   }
 
-  const completedLocations = filteredLocations.filter(loc =>
-    isLocationComplete(loc, completedIds),
-  ).length;
+  const antalKlara = filteredLocations.filter(l => isLocationComplete(l, completedIds)).length;
+  const allaFragor = filteredLocations.flatMap(l => l.questions.map(q => ({...q, pid: makeProgressId(l.id, q.id)})));
+  const alltKlart = allaFragor.length > 0 && allaFragor.every(q => completedIds.has(q.pid));
 
-  if (loading) {
+  if (inlast && alltKlart && !modalVisible) {
     return (
-      <View style={styles.center}>
-        <ActivityIndicator size="large" color="#003366" />
-        <Text style={styles.loadingText}>{t(lang, 'loading')}</Text>
-      </View>
+      <Resultat
+        rubrik={t(lang, 'allDone')}
+        tal={score}
+        under={t(lang, 'points')}
+        perKategori={raknaPerKategori(allaFragor, q => completedIds.has(q.pid))}
+        lang={lang}
+        onIgen={() => {
+          const egna = new Set(allaFragor.map(q => q.pid));
+          sparaKlara(new Set([...completedIds].filter(id => !egna.has(id))));
+        }}
+        onHem={onGoHome}
+      />
     );
   }
 
-  if (error && locations.length === 0) {
-    return (
-      <View style={styles.center}>
-        <Text style={styles.errorText}>{t(lang, 'errorFetch')}</Text>
-        <TouchableOpacity style={styles.retryBtn} onPress={reload}>
-          <Text style={styles.retryText}>{t(lang, 'retry')}</Text>
-        </TouchableOpacity>
-      </View>
-    );
-  }
-
+  const bar = s(74) + botten; // höjden på raden längst ner
   return (
-    <SafeAreaView style={styles.container}>
+    <View style={styles.container}>
+      <StatusBar barStyle="dark-content" translucent backgroundColor="transparent" />
       <Karta
         style={styles.map}
         mapStyle={KARTSTIL}
         logo={false}
-        attributionPosition={{top: STATUS_BAR_H + 12, right: 10}}
+        attributionPosition={{top: topp + 12, right: 10}}
         compass={false}
         touchPitch={false}
         onDidFinishLoadingMap={() => {
@@ -379,44 +332,25 @@ export default function MapScreen({lang, selectedCategories, onGoHome, onGoInfo,
         })()}
       </Karta>
 
-      {/* Top bar — runda 3D-knappar uppe till vänster */}
-      <View style={styles.topBar}>
-        <TouchableOpacity style={styles.iconBtn} onPress={onGoHome} activeOpacity={0.8}>
-          <View style={styles.iconBtnHighlight} />
-          <Text style={styles.iconBtnIcon}>{String.fromCodePoint(0xe88a)}</Text>
-        </TouchableOpacity>
-        <TouchableOpacity style={styles.iconBtn} onPress={onGoInfo} activeOpacity={0.8}>
-          <View style={styles.iconBtnHighlight} />
-          <Text style={styles.iconBtnIcon}>{String.fromCodePoint(0xe88e)}</Text>
-        </TouchableOpacity>
+      <View style={{position: 'absolute', top: topp + s(6), left: s(14), gap: s(10)}}>
+        <RundKnapp ikon={0xe88a} namn={t(lang, 'backToStart')} onPress={onGoHome} />
+        <RundKnapp ikon={0xe8fd} namn={t(lang, 'infoTitle')} onPress={onGoInfo} />
       </View>
 
-      {/* Bottom bar med statistik */}
-      <View style={styles.bottomBar}>
-        <View style={styles.bottomStat}>
-          <Text style={styles.bottomNum}>{score}</Text>
-          <Text style={styles.bottomLabel}>{t(lang, 'score')}</Text>
-        </View>
-        <View style={styles.bottomDivider} />
-        <View style={styles.bottomStat}>
-          <Text style={styles.bottomNum}>{completedLocations}</Text>
-          <Text style={styles.bottomLabel}>{t(lang, 'completed')}</Text>
-        </View>
-        <View style={styles.bottomDivider} />
-        <View style={styles.bottomStat}>
-          <Text style={styles.bottomNum}>{filteredLocations.length - completedLocations}</Text>
-          <Text style={styles.bottomLabel}>{t(lang, 'remaining')}</Text>
-        </View>
+      <View style={[styles.bar, {height: bar, paddingBottom: botten}]}>
+        <Tal tal={score} text={t(lang, 'points')} />
+        <Tal tal={`${antalKlara} ${t(lang, 'of')} ${filteredLocations.length}`} text={t(lang, 'placesDone')} />
       </View>
 
-      {freeLocations.length > 0 && (
+      {freeLocations.map(l => (
         <FreeQuestionsPanel
-          locations={freeLocations}
+          key={l.id}
+          kvar={l.questions.filter(q => !completedIds.has(makeProgressId(l.id, q.id))).length}
           lang={lang}
-          completedIds={completedIds}
-          onSelect={loc => openLocation(loc, false)}
+          nederkant={bar}
+          onPress={() => openLocation(l, false)}
         />
-      )}
+      ))}
 
       <QuizModal
         visible={modalVisible}
@@ -427,135 +361,26 @@ export default function MapScreen({lang, selectedCategories, onGoHome, onGoInfo,
         onClose={handleCloseModal}
         onCompleteQuestion={handleCompleteQuestion}
         soundEnabled={soundEnabled}
+        hapticEnabled={hapticEnabled}
       />
-
-      {toast.visible && (
-        <Animated.View
-          style={[
-            styles.toast,
-            toast.points === BASE_POINTS * GPS_MULTIPLIER ? styles.toastGps : null,
-            {
-              opacity: toastAnim,
-              transform: [{
-                translateY: toastAnim.interpolate({
-                  inputRange: [0, 1],
-                  outputRange: [-24, 0],
-                }),
-              }],
-            },
-          ]}>
-          <Text style={styles.toastText}>{toast.message}</Text>
-        </Animated.View>
-      )}
-    </SafeAreaView>
+    </View>
   );
 }
-
-const CARD_BG = 'rgba(44,30,15,0.88)';
-const GOLD    = '#C8A840';
 
 const styles = StyleSheet.create({
   container: {flex: 1},
   map: {flex: 1},
-  center: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: 24,
-    backgroundColor: '#f8f9fa',
-  },
-  loadingText: {marginTop: 12, fontSize: 16, color: '#2C1E0F'},
-  errorText: {fontSize: 16, color: '#e74c3c', textAlign: 'center', marginBottom: 16},
-  retryBtn: {
-    backgroundColor: CARD_BG,
-    borderRadius: 10,
-    paddingHorizontal: 24,
-    paddingVertical: 12,
-  },
-  retryText: {color: '#fff', fontWeight: '700'},
-
-  topBar: {
+  bar: {
     position: 'absolute',
-    top: STATUS_BAR_H + 8,
-    left: 12,
-    flexDirection: 'row',
-    gap: 10,
-  },
-  iconBtn: {
-    width: 52,
-    height: 52,
-    borderRadius: 26,
-    backgroundColor: GOLD,
-    alignItems: 'center',
-    justifyContent: 'center',
-    elevation: 10,
-    overflow: 'hidden',
-    // 3D-rim: ljus kant topp, mörk kant botten
-    borderWidth: 2,
-    borderTopColor: '#F0D870',
-    borderLeftColor: '#E8C850',
-    borderRightColor: '#9A7A10',
-    borderBottomColor: '#7A5A00',
-  },
-  iconBtnHighlight: {
-    position: 'absolute',
-    top: 0, left: 0, right: 0,
-    height: '45%',
-    backgroundColor: 'rgba(255,255,255,0.22)',
-    borderRadius: 26,
-  },
-  iconBtnIcon: {
-    fontFamily: 'MaterialSymbolsOutlined',
-    fontSize: 24,
-    color: '#2C1E0F',
-  },
-
-  bottomBar: {
-    position: 'absolute',
-    bottom: 0,
     left: 0,
     right: 0,
-    backgroundColor: CARD_BG,
+    bottom: 0,
     flexDirection: 'row',
-    paddingVertical: 14,
-    paddingHorizontal: 20,
-    paddingBottom: 28,
+    alignItems: 'center',
+    backgroundColor: FARG.bakgrund,
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,
     elevation: 12,
   },
-  bottomStat: {flex: 1, alignItems: 'center'},
-  bottomNum: {fontSize: 36, fontWeight: '900', color: GOLD, letterSpacing: -0.5},
-  bottomLabel: {fontSize: 14, color: 'rgba(255,255,255,0.6)', marginTop: 2, fontWeight: '500'},
-  bottomDivider: {
-    width: 1,
-    backgroundColor: 'rgba(255,255,255,0.15)',
-    marginVertical: 4,
-  },
-
-  toast: {
-    position: 'absolute',
-    top: STATUS_BAR_H + 50,
-    left: 24,
-    right: 24,
-    backgroundColor: CARD_BG,
-    borderRadius: 12,
-    paddingVertical: 14,
-    paddingHorizontal: 18,
-    alignItems: 'center',
-    borderWidth: 1.5,
-    borderColor: 'rgba(255,255,255,0.2)',
-    elevation: 10,
-    zIndex: 999,
-  },
-  toastGps: {
-    borderColor: GOLD,
-    backgroundColor: 'rgba(44,30,15,0.95)',
-  },
-  toastText: {
-    color: '#fff',
-    fontSize: 16,
-    fontWeight: '800',
-    textAlign: 'center',
-  },
+  tal: {flex: 1, alignItems: 'center'},
 });

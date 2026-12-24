@@ -4,6 +4,18 @@
 export const OVERALLT = 'Överallt';
 const MINST_FRAGOR = 5;
 
+/** Arkets kategori blir en av appens fyra. Ord som inte känns igen hamnar i Mat & kuriosa. */
+export function tillKategori(ord) {
+  const o = String(ord).toLowerCase();
+  if (/histor/.test(o)) {
+    return 'historia';
+  }
+  if (/arkitek|konst/.test(o)) {
+    return 'arkitektur';
+  }
+  return /kultur|person|musik/.test(o) ? 'kultur' : 'kuriosa';
+}
+
 /** Läser CSV-text, även med citattecken och radbrytningar inuti fält. */
 export function lasCsv(text) {
   const rader = [];
@@ -84,6 +96,7 @@ export function byggPlatser(ark) {
     const en = ark.engelska[i + 1] || [];
     const de = ark.tyska[i + 1] || [];
     const pa = (kolumn, sv) => ({sv, en: oversatt(en[kolumn], sv), de: oversatt(de[kolumn], sv)});
+    const kat = tillKategori(kategori);
     const qid = kortId(plats + fraga);
     if (sedda.has(qid)) {
       return;
@@ -92,7 +105,7 @@ export function byggPlatser(ark) {
     if (!platser.has(plats)) {
       platser.set(plats, {
         id: plats === OVERALLT ? 'overallt' : kortId(plats),
-        category: kategori,
+        category: kat,
         title:
           plats === OVERALLT
             ? {sv: 'Frågor om Malmö', en: 'Questions about Malmö', de: 'Fragen über Malmö'}
@@ -110,7 +123,7 @@ export function byggPlatser(ark) {
     });
     platser.get(plats).questions.push({
       id: qid,
-      category: kategori,
+      category: kat,
       type: 'multiple-choice',
       prompt: pa(1, fraga),
       options,

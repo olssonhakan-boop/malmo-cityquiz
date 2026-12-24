@@ -9,12 +9,13 @@ import {
   useWindowDimensions,
 } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import {FARG} from '../tema';
 import {t} from '../utils/i18n';
 import {playClick} from '../utils/sound';
 
-const GOLD  = '#C8A840';
-const DARK  = '#2C1E0F';
-const MUTED = 'rgba(255,255,255,0.55)';
+const GOLD = FARG.guld;
+const DARK = FARG.text;
+const MUTED = 'rgba(255,255,255,0.85)';
 
 const LANGS = [
   {code: 'sv', label: 'Svenska'},
@@ -67,7 +68,7 @@ export default function SettingsModal({
           <View style={s.header}>
             <Text style={s.title}>{t(lang, 'settingsTitle')}</Text>
             <TouchableOpacity
-              onPress={() => { playClick(soundEnabled); onClose(); }}
+              onPress={() => { playClick(soundEnabled, hapticEnabled); onClose(); }}
               hitSlop={{top: 12, right: 12, bottom: 12, left: 12}}>
               <Text style={s.closeBtn}>✕</Text>
             </TouchableOpacity>
@@ -80,7 +81,7 @@ export default function SettingsModal({
               <TouchableOpacity
                 key={l.code}
                 style={[s.langBtn, lang === l.code && s.langBtnActive]}
-                onPress={() => { playClick(soundEnabled); onLangChange(l.code); }}
+                onPress={() => { playClick(soundEnabled, hapticEnabled); onLangChange(l.code); }}
                 activeOpacity={0.8}>
                 <Text style={[s.langBtnText, lang === l.code && s.langBtnTextActive]}>
                   {l.label}
@@ -94,7 +95,7 @@ export default function SettingsModal({
           {/* Ljud */}
           <TouchableOpacity
             style={s.row}
-            onPress={() => { playClick(soundEnabled); onToggleSound(); }}
+            onPress={() => { playClick(soundEnabled, hapticEnabled); onToggleSound(); }}
             activeOpacity={0.8}>
             <Text style={s.rowIcon}>{String.fromCodePoint(0xe050)}</Text>
             <Text style={s.rowLabel}>{t(lang, 'settingsSound')}</Text>
@@ -106,7 +107,7 @@ export default function SettingsModal({
           {/* Haptik */}
           <TouchableOpacity
             style={s.row}
-            onPress={() => { playClick(soundEnabled); onToggleHaptic(); }}
+            onPress={() => { playClick(soundEnabled, hapticEnabled); onToggleHaptic(); }}
             activeOpacity={0.8}>
             <Text style={s.rowIcon}>{String.fromCodePoint(0xe544)}</Text>
             <Text style={s.rowLabel}>{t(lang, 'settingsHaptic')}</Text>
@@ -134,8 +135,8 @@ function makeStyles(width, height) {
   const hp = pct => height * (pct / 100);
   const fs = size => Math.round(size * (width / 390));
 
-  const TOGGLE_W = wp(12);
-  const TOGGLE_H = hp(3.4);
+  const TOGGLE_W = wp(13);
+  const TOGGLE_H = wp(7);
   const KNOB_SIZE = wp(5.5);
 
   return StyleSheet.create({
@@ -147,7 +148,7 @@ function makeStyles(width, height) {
       padding: wp(6),
     },
     sheet: {
-      backgroundColor: '#1A1008',
+      backgroundColor: FARG.bakgrund,
       borderRadius: wp(5),
       padding: wp(6),
       width: '100%',
@@ -162,24 +163,22 @@ function makeStyles(width, height) {
       marginBottom: hp(2.5),
     },
     title: {
-      fontSize: fs(18),
+      fontSize: fs(25),
       fontWeight: '800',
       color: '#fff',
       letterSpacing: -0.2,
     },
     closeBtn: {
-      fontSize: fs(16),
+      fontSize: fs(24),
       color: MUTED,
       fontWeight: '400',
     },
 
     sectionLabel: {
-      fontSize: fs(12),
+      fontSize: fs(17),
       fontWeight: '700',
       color: MUTED,
-      textTransform: 'uppercase',
-      letterSpacing: 1,
-      marginBottom: hp(1.2),
+                  marginBottom: hp(1.2),
     },
     langRow: {
       flexDirection: 'row',
@@ -199,7 +198,7 @@ function makeStyles(width, height) {
       backgroundColor: 'rgba(200,168,64,0.15)',
     },
     langBtnText: {
-      fontSize: fs(13),
+      fontSize: fs(17),
       fontWeight: '600',
       color: MUTED,
     },
@@ -222,13 +221,13 @@ function makeStyles(width, height) {
     },
     rowIcon: {
       fontFamily: 'MaterialSymbolsOutlined',
-      fontSize: fs(22),
+      fontSize: fs(28),
       color: GOLD,
-      width: wp(7),
+      width: wp(8.5),
     },
     rowLabel: {
       flex: 1,
-      fontSize: fs(15),
+      fontSize: fs(20),
       fontWeight: '600',
       color: '#fff',
     },
@@ -262,14 +261,14 @@ function makeStyles(width, height) {
     },
     resetIcon: {
       fontFamily: 'MaterialSymbolsOutlined',
-      fontSize: fs(22),
-      color: '#E74C3C',
-      width: wp(7),
+      fontSize: fs(28),
+      color: '#FFB4A8',
+      width: wp(8.5),
     },
     resetText: {
-      fontSize: fs(15),
+      fontSize: fs(20),
       fontWeight: '600',
-      color: '#E74C3C',
+      color: '#FFB4A8',
     },
   });
 }

@@ -1,79 +1,27 @@
-import React, {useMemo} from 'react';
-import {View, Text} from 'react-native';
+import React from 'react';
+import {Text, View} from 'react-native';
 import {Marker} from '@maplibre/maplibre-react-native';
+import {FARG} from '../tema';
 
-const GOLD = '#C8A840';
-const GOLD_DARK = '#7A5A00';
-
-const COUNTER_CODEPOINTS = {
-  0: 0xf785, 1: 0xf784, 2: 0xf783, 3: 0xf782, 4: 0xf781,
-  5: 0xf780, 6: 0xf77f, 7: 0xf77e, 8: 0xf77d, 9: 0xf77c,
-};
-
-function getCounterIcon(count) {
-  const n = count > 9 ? 9 : count;
-  return String.fromCodePoint(COUNTER_CODEPOINTS[n]);
-}
-
+/** Flera platser nära varandra. Siffran visar hur många, ett tryck zoomar in. */
 export default function ClusterMarker({coordinate, count, size, onPress}) {
-  const iconSize = size * 0.55;
-  const plusSize = size * 0.22;
-
-  const containerStyle = useMemo(
-    () => ({
-      width: size,
-      height: size,
-      borderRadius: size / 2,
-      backgroundColor: GOLD,
-      alignItems: 'center',
-      justifyContent: 'center',
-      borderWidth: 2,
-      borderColor: '#fff',
-      elevation: 5,
-    }),
-    [size],
-  );
-
-  const iconStyle = useMemo(
-    () => ({
-      fontFamily: 'MaterialSymbolsOutlined',
-      fontSize: iconSize,
-      color: '#1a0f00',
-      lineHeight: iconSize * 1.1,
-    }),
-    [iconSize],
-  );
-
-  const plusStyle = useMemo(
-    () => ({
-      position: 'absolute',
-      bottom: -1,
-      right: -1,
-      fontSize: plusSize,
-      fontWeight: '800',
-      color: '#fff',
-      backgroundColor: GOLD_DARK,
-      borderRadius: 4,
-      paddingHorizontal: 2,
-      lineHeight: plusSize * 1.25,
-    }),
-    [plusSize],
-  );
-
   return (
-    <Marker
-      lngLat={[coordinate.longitude, coordinate.latitude]}
-      onPress={onPress}
-      anchor="center">
-      <View style={containerStyle}>
-        <Text style={iconStyle}>
-          {getCounterIcon(count)}
+    <Marker lngLat={[coordinate.longitude, coordinate.latitude]} onPress={onPress} anchor="center">
+      <View
+        style={{
+          width: size,
+          height: size,
+          borderRadius: size / 2,
+          backgroundColor: FARG.guld,
+          borderWidth: 3,
+          borderColor: '#fff',
+          alignItems: 'center',
+          justifyContent: 'center',
+          elevation: 5,
+        }}>
+        <Text allowFontScaling={false} style={{fontSize: Math.round(size * 0.48), fontWeight: '800', color: FARG.text}}>
+          {count}
         </Text>
-        {count > 9 && (
-          <Text style={plusStyle}>
-            +
-          </Text>
-        )}
       </View>
     </Marker>
   );

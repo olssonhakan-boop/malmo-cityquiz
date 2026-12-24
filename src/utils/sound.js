@@ -36,4 +36,3 @@ export function playSuccess(soundEnabled, hapticEnabled = true) {
   haptic('notificationSuccess', hapticEnabled);
 }
 
-export function initSounds() {}

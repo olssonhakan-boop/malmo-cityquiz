@@ -1,88 +1,42 @@
-import React, {useEffect, useMemo, useRef} from 'react';
-import {View, Text, Animated, Easing} from 'react-native';
+import React, {useEffect, useRef} from 'react';
+import {Animated, Easing, View} from 'react-native';
 import {Marker} from '@maplibre/maplibre-react-native';
-import {useCategories} from '../hooks/useCategories';
+import {Ikon} from './Delar';
+import {FARG, KATEGORIER} from '../tema';
 
-const COMPLETED_ICON = String.fromCodePoint(0xe86c); // check_circle outlined
-const COMPLETED_COLOR = '#2E7D32';
-
+/** En plats på kartan. Pulserar när man är nära, blir grön när den är klar. */
 export default function QuizMarker({coordinate, category, status, size, onPress}) {
-  const {getCategoryConfig} = useCategories();
-  const scale = useRef(new Animated.Value(1)).current;
-  const animation = useRef(null);
+  const skala = useRef(new Animated.Value(1)).current;
 
   useEffect(() => {
-    if (animation.current) {
-      animation.current.stop();
-      animation.current = null;
+    if (status !== 'nearby') {
+      skala.setValue(1);
+      return undefined;
     }
-    if (status === 'nearby') {
-      animation.current = Animated.loop(
-        Animated.sequence([
-          Animated.timing(scale, {
-            toValue: 1.22,
-            duration: 700,
-            easing: Easing.inOut(Easing.ease),
-            useNativeDriver: true,
-          }),
-          Animated.timing(scale, {
-            toValue: 1,
-            duration: 700,
-            easing: Easing.inOut(Easing.ease),
-            useNativeDriver: true,
-          }),
-        ]),
-      );
-      animation.current.start();
-    } else {
-      scale.setValue(1);
-    }
-    return () => {
-      if (animation.current) {
-        animation.current.stop();
-      }
-    };
-  }, [status, scale]);
+    const steg = toValue => Animated.timing(skala, {toValue, duration: 700, easing: Easing.inOut(Easing.ease), useNativeDriver: true});
+    const a = Animated.loop(Animated.sequence([steg(1.2), steg(1)]));
+    a.start();
+    return () => a.stop();
+  }, [status, skala]);
 
-  const config =
-    status === 'completed'
-      ? {icon: COMPLETED_ICON, color: COMPLETED_COLOR}
-      : getCategoryConfig(category);
-
-  const iconSize = size * 0.55;
-  const markerStyle = useMemo(
-    () => ({
-      width: size,
-      height: size,
-      borderRadius: size / 2,
-      backgroundColor: config.color,
-      alignItems: 'center',
-      justifyContent: 'center',
-      borderWidth: 2,
-      borderColor: '#fff',
-      elevation: 3,
-    }),
-    [size, config.color],
-  );
-
-  const iconStyle = useMemo(
-    () => ({
-      fontFamily: 'MaterialSymbolsOutlined',
-      fontSize: iconSize,
-      color: '#fff',
-      lineHeight: iconSize * 1.1,
-    }),
-    [iconSize],
-  );
-
+  const klar = status === 'completed';
+  const k = KATEGORIER[category] || KATEGORIER.kuriosa;
   return (
-    <Marker
-      lngLat={[coordinate.longitude, coordinate.latitude]}
-      onPress={onPress}
-      anchor="center">
-      <Animated.View style={{transform: [{scale}]}}>
-        <View style={markerStyle}>
-          <Text style={iconStyle}>{config.icon}</Text>
+    <Marker lngLat={[coordinate.longitude, coordinate.latitude]} onPress={onPress} anchor="center">
+      <Animated.View style={{transform: [{scale: skala}]}}>
+        <View
+          style={{
+            width: size,
+            height: size,
+            borderRadius: size / 2,
+            backgroundColor: klar ? FARG.ratt : k.farg,
+            borderWidth: 3,
+            borderColor: status === 'bonus' ? FARG.guld : '#fff',
+            alignItems: 'center',
+            justifyContent: 'center',
+            elevation: 4,
+          }}>
+          <Ikon kod={klar ? 0xe5ca : k.ikon} storlek={Math.round(size * 0.58)} farg="#fff" />
         </View>
       </Animated.View>
     </Marker>

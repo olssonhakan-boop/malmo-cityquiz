@@ -47,6 +47,14 @@ describe('frågorna som följer med i appen', () => {
   });
 });
 
+describe('kategorierna', () => {
+  test('alla fyra har frågor', () => {
+    const antal = {};
+    byggPlatser(inbyggt).forEach(p => p.questions.forEach(q => (antal[q.category] = (antal[q.category] || 0) + 1)));
+    expect(antal).toEqual({historia: 13, arkitektur: 11, kultur: 8, kuriosa: 10});
+  });
+});
+
 describe('kalkylarket', () => {
   test('CSV med citattecken, kommatecken och radbrytning', () => {
     expect(lasCsv('a,"b, c","d ""e""\nf"\r\n1,2,3\n')).toEqual([['a', 'b, c', 'd "e"\nf'], ['1', '2', '3']]);
@@ -89,8 +97,8 @@ describe('kalkylarket', () => {
     const p = byggPlatser(
       ark(['Ja', 'Torget', 'historia', 'Ett?', 'A', 'B', '', '', ''], ['Ja', 'Torget', 'konst', 'Två?', 'A', 'B', '', '', '']),
     );
-    expect(valjKategorier(p, ['konst'])[0].questions.map(q => q.prompt.sv)).toEqual(['Två?']);
-    expect(valjKategorier(p, ['mat'])).toEqual([]);
+    expect(valjKategorier(p, ['arkitektur'])[0].questions.map(q => q.prompt.sv)).toEqual(['Två?']);
+    expect(valjKategorier(p, ['kuriosa'])).toEqual([]);
     expect(valjKategorier(p, [])).toBe(p);
   });
 });

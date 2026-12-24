@@ -1,148 +1,101 @@
-import React, {useState, useEffect} from 'react';
+import React, {useEffect, useState} from 'react';
 import {BackHandler} from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import {SafeAreaProvider, initialWindowMetrics} from 'react-native-safe-area-context';
 import HomeScreen from './src/screens/HomeScreen';
-import SelectScreen from './src/screens/SelectScreen';
 import CategoryScreen from './src/screens/CategoryScreen';
 import InfoScreen from './src/screens/InfoScreen';
 import MapScreen from './src/screens/MapScreen';
 import SofaScreen from './src/screens/SofaScreen';
-import {initSounds} from './src/utils/sound';
+import {LANGUAGES} from './src/utils/i18n';
 
-const SOUND_KEY  = 'malmo_sound_enabled';
-const HAPTIC_KEY = 'malmo_haptic_enabled';
+const LJUD = 'malmo_sound_enabled';
+const VIBRATION = 'malmo_haptic_enabled';
+const SPRAK = 'malmo_sprak';
+const HJALP = 'malmo_hjalp_visad';
 
 export default function App() {
-  const [screen, setScreen] = useState('home');
-  const [selectedCategories, setSelectedCategories] = useState([]);
+  const [skarm, setSkarm] = useState('hem');
+  const [kategorier, setKategorier] = useState([]);
   const [lang, setLang] = useState('sv');
-  const [soundEnabled, setSoundEnabled] = useState(true);
-  const [hapticEnabled, setHapticEnabled] = useState(true);
+  const [ljud, setLjud] = useState(true);
+  const [vibration, setVibration] = useState(true);
+  const [hjalpVisad, setHjalpVisad] = useState(false);
 
   useEffect(() => {
-    initSounds();
-    AsyncStorage.multiGet([SOUND_KEY, HAPTIC_KEY]).then(pairs => {
-      const sound  = pairs[0][1];
-      const haptic = pairs[1][1];
-      if (sound  !== null) setSoundEnabled(sound   === 'true');
-      if (haptic !== null) setHapticEnabled(haptic === 'true');
-    }).catch(() => {});
+    AsyncStorage.multiGet([LJUD, VIBRATION, SPRAK, HJALP])
+      .then(par => {
+        const [l, v, s, h] = par.map(p => p[1]);
+        setLjud(l !== 'false');
+        setVibration(v !== 'false');
+        setHjalpVisad(h === 'true');
+        if (LANGUAGES.some(x => x.code === s)) {
+          setLang(s);
+        }
+      })
+      .catch(() => {});
   }, []);
 
   // Telefonens bakåtknapp går ett steg tillbaka i stället för att stänga appen
   useEffect(() => {
-    const bakat = {category: 'select', info: 'category', map: 'select', sofa: 'select'};
+    const bakat = {kategori: 'hem', hjalp: hjalpVisad ? 'karta' : 'kategori', karta: 'hem', soffa: 'hem'};
     const sub = BackHandler.addEventListener('hardwareBackPress', () => {
-      if (!bakat[screen]) return false;
-      setScreen(bakat[screen]);
+      if (!bakat[skarm]) {
+        return false;
+      }
+      setSkarm(bakat[skarm]);
       return true;
     });
     return () => sub.remove();
-  }, [screen]);
+  }, [skarm, hjalpVisad]);
 
-  function toggleSound() {
-    const next = !soundEnabled;
-    setSoundEnabled(next);
-    AsyncStorage.setItem(SOUND_KEY, String(next));
+  function spara(nyckel, satt, varde) {
+    satt(varde);
+    AsyncStorage.setItem(nyckel, String(varde));
   }
 
-  function toggleHaptic() {
-    const next = !hapticEnabled;
-    setHapticEnabled(next);
-    AsyncStorage.setItem(HAPTIC_KEY, String(next));
-  }
-
-  function handleSelectStart({mode, categories}) {
-    setSelectedCategories(categories);
-    if (mode === 'map') setScreen('category');
-    else setScreen('sofa');
-  }
-
-  function handleCategoryStart({categories}) {
-    setSelectedCategories(categories);
-    setScreen('info');
-  }
-
-  if (screen === 'home') {
+  const val = {lang, soundEnabled: ljud, hapticEnabled: vibration};
+  const hem = () => setSkarm('hem');
+  const visa = () => {
+    if (skarm === 'kategori') {
+      return (
+        <CategoryScreen
+          {...val}
+          onStart={k => {
+            setKategorier(k);
+            setSkarm(hjalpVisad ? 'karta' : 'hjalp');
+          }}
+        />
+      );
+    }
+    if (skarm === 'hjalp') {
+      return (
+        <InfoScreen
+          lang={lang}
+          onStart={() => {
+            spara(HJALP, setHjalpVisad, true);
+            setSkarm('karta');
+          }}
+        />
+      );
+    }
+    if (skarm === 'karta') {
+      return <MapScreen {...val} selectedCategories={kategorier} onGoHome={hem} onGoInfo={() => setSkarm('hjalp')} />;
+    }
+    if (skarm === 'soffa') {
+      return <SofaScreen {...val} onGoHome={hem} />;
+    }
     return (
       <HomeScreen
-        lang={lang}
-        onLangChange={setLang}
-        onStart={() => setScreen('select')}
-        soundEnabled={soundEnabled}
-        hapticEnabled={hapticEnabled}
-        onToggleSound={toggleSound}
+        {...val}
+        onLangChange={s => spara(SPRAK, setLang, s)}
+        onToggleSound={() => spara(LJUD, setLjud, !ljud)}
+        onToggleHaptic={() => spara(VIBRATION, setVibration, !vibration)}
+        onStad={() => setSkarm('kategori')}
+        onSoffa={() => setSkarm('soffa')}
       />
     );
-  }
+  };
 
-  if (screen === 'select') {
-    return (
-      <SelectScreen
-        lang={lang}
-        onLangChange={setLang}
-        onStart={handleSelectStart}
-        onGoBack={() => setScreen('home')}
-        soundEnabled={soundEnabled}
-        onToggleSound={toggleSound}
-        hapticEnabled={hapticEnabled}
-        onToggleHaptic={toggleHaptic}
-      />
-    );
-  }
-
-  if (screen === 'category') {
-    return (
-      <CategoryScreen
-        lang={lang}
-        onStart={handleCategoryStart}
-        soundEnabled={soundEnabled}
-        hapticEnabled={hapticEnabled}
-      />
-    );
-  }
-
-  if (screen === 'info') {
-    return (
-      <InfoScreen
-        lang={lang}
-        categories={selectedCategories}
-        onStart={() => setScreen('map')}
-        soundEnabled={soundEnabled}
-      />
-    );
-  }
-
-  if (screen === 'map') {
-    return (
-      <MapScreen
-        lang={lang}
-        onLangChange={setLang}
-        selectedCategories={selectedCategories}
-        onGoHome={() => setScreen('home')}
-        onGoInfo={() => setScreen('info')}
-        soundEnabled={soundEnabled}
-      />
-    );
-  }
-
-  if (screen === 'sofa') {
-    return (
-      <SofaScreen
-        lang={lang}
-        onGoHome={() => setScreen('home')}
-        soundEnabled={soundEnabled}
-        hapticEnabled={hapticEnabled}
-      />
-    );
-  }
-
-  return <HomeScreen
-    lang={lang}
-    onLangChange={setLang}
-    onStart={() => setScreen('select')}
-    soundEnabled={soundEnabled}
-    hapticEnabled={hapticEnabled}
-    onToggleSound={toggleSound}
-  />;
+  return <SafeAreaProvider initialMetrics={initialWindowMetrics}>{visa()}</SafeAreaProvider>;
 }
