@@ -60,7 +60,7 @@ export default function SettingsModal({
   }
 
   return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
+    <Modal visible={visible} transparent statusBarTranslucent navigationBarTranslucent animationType="fade" onRequestClose={onClose}>
       <TouchableOpacity style={s.backdrop} activeOpacity={1} onPress={onClose}>
         <TouchableOpacity activeOpacity={1} style={s.sheet}>
 
@@ -109,7 +109,7 @@ export default function SettingsModal({
             style={s.row}
             onPress={() => { playClick(soundEnabled, hapticEnabled); onToggleHaptic(); }}
             activeOpacity={0.8}>
-            <Text style={s.rowIcon}>{String.fromCodePoint(0xe544)}</Text>
+            <Text style={s.rowIcon}>{String.fromCodePoint(0xe62d)}</Text>
             <Text style={s.rowLabel}>{t(lang, 'settingsHaptic')}</Text>
             <View style={[s.toggle, hapticEnabled && s.toggleOn]}>
               <View style={[s.toggleKnob, hapticEnabled && s.toggleKnobOn]} />

@@ -231,7 +231,7 @@ export default function MapScreen({lang, selectedCategories, onGoHome, onGoInfo,
     });
   }
 
-  const antalKlara = filteredLocations.filter(l => isLocationComplete(l, completedIds)).length;
+  const antalKlara = gpsLocations.filter(l => isLocationComplete(l, completedIds)).length;
   const allaFragor = filteredLocations.flatMap(l => l.questions.map(q => ({...q, pid: makeProgressId(l.id, q.id)})));
   const alltKlart = allaFragor.length > 0 && allaFragor.every(q => completedIds.has(q.pid));
 
@@ -339,7 +339,7 @@ export default function MapScreen({lang, selectedCategories, onGoHome, onGoInfo,
 
       <View style={[styles.bar, {height: bar, paddingBottom: botten}]}>
         <Tal tal={score} text={t(lang, 'points')} />
-        <Tal tal={`${antalKlara} ${t(lang, 'of')} ${filteredLocations.length}`} text={t(lang, 'placesDone')} />
+        <Tal tal={`${antalKlara} ${t(lang, 'of')} ${gpsLocations.length}`} text={t(lang, 'placesDone')} />
       </View>
 
       {freeLocations.map(l => (

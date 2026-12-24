@@ -53,7 +53,7 @@ export default function CategoryScreen({lang, onStart, soundEnabled, hapticEnabl
                   }}>
                   {vald ? <Ikon kod={0xe5ca} storlek={s(28)} farg={FARG.text} /> : null}
                 </View>
-                <Text style={{fontSize: s(22), lineHeight: s(26), fontWeight: '800', color: '#fff', width: s(138)}}>{categoryLabel(lang, k)}</Text>
+                <Text style={{fontSize: s(22), lineHeight: s(26), fontWeight: '800', color: '#fff', width: s(128)}}>{categoryLabel(lang, k)}</Text>
               </ImageBackground>
             </TouchableOpacity>
           );
