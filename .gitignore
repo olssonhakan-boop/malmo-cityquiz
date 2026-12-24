@@ -82,3 +82,4 @@ yarn-error.log
 !ios/**/*.xml
 !src/**/*.xml
 android/.kotlin/
+!src/assets/*.png

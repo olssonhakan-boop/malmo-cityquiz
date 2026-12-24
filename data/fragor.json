@@ -1,1347 +1,157 @@
 {
-  "fragor": [
-    [
-      "Visa",
-      "Plats",
-      "Kategori",
-      "Fråga",
-      "Rätt svar",
-      "Fel svar 1",
-      "Fel svar 2",
-      "Fel svar 3",
-      "Visste du att"
-    ],
-    [
-      "Ja",
-      "Karl X Gustav-statyn",
-      "Historia",
-      "Varför står just Karl X Gustav på Stortorget?",
-      "Skåne blev svenskt under honom",
-      "Han grundade Malmö",
-      "Han föddes i Malmö",
-      "Han byggde Malmöhus slott",
-      "Genom freden i Roskilde 1658 gick Skåne från Danmark till Sverige."
-    ],
-    [
-      "Ja",
-      "Karl X Gustav-statyn",
-      "Arkitektur & konst",
-      "Vilket år restes statyn?",
-      "1896",
-      "1658",
-      "1923",
-      "1976",
-      "John Börjeson gjorde statyn. Den kom på plats samma år som en stor utställning hölls i Malmö."
-    ],
-    [
-      "Ja",
-      "Apoteket Lejonet",
-      "Mat & kuriosa",
-      "Titta på fasaden. Vad gör änglabarnen?",
-      "De arbetar som apotekare",
-      "De spelar instrument",
-      "De bakar bröd",
-      "De fiskar",
-      "Huset byggdes 1896 för apotekaren John Tesch. Hans byst sitter också på fasaden."
-    ],
-    [
-      "Ja",
-      "Apoteket Lejonet",
-      "Historia",
-      "När grundades apoteket Lejonet?",
-      "1571",
-      "1658",
-      "1750",
-      "1896",
-      "Det är det äldsta apoteket inom Sveriges nuvarande gränser. Dagens hus är från 1896."
-    ],
-    [
-      "Ja",
-      "Davidshallsbron",
-      "Kultur & personer",
-      "Vems skor står på bron?",
-      "Artister med koppling till Malmö",
-      "Fotbollsspelare i Malmö FF",
-      "Stadens borgmästare",
-      "Sjömän från hamnen",
-      "Konstverket heter Way To Go och invigdes 2014. Åsa Maria Bengtsson har gjort bronsskorna."
-    ],
-    [
-      "Ja",
-      "Davidshallsbron",
-      "Arkitektur & konst",
-      "Vad pekar skorna mot?",
-      "En plats som var viktig för artisten",
-      "Stortorget",
-      "Köpenhamn",
-      "Artistens grav",
-      "Ställ dig bakom ett par skor och titta åt samma håll!"
-    ],
-    [
-      "Ja",
-      "Malmöhus slott",
-      "Historia",
-      "Vad användes slottet till mellan 1828 och 1909?",
-      "Fängelse",
-      "Sjukhus",
-      "Skola",
-      "Bryggeri",
-      "Sedan 1937 är slottet museum."
-    ],
-    [
-      "Ja",
-      "Malmöhus slott",
-      "Arkitektur & konst",
-      "Vad är speciellt med Malmöhus slott?",
-      "Det är Nordens äldsta bevarade renässansslott",
-      "Det är Nordens största slott",
-      "Det är Sveriges högsta slott",
-      "Det är byggt helt i trä",
-      "Den danske kungen Christian III lät bygga slottet på 1530-talet."
-    ],
-    [
-      "Ja",
-      "S:t Petri kyrka",
-      "Arkitektur & konst",
-      "Vad är kyrkan byggd av?",
-      "Tegel",
-      "Marmor",
-      "Trä",
-      "Betong",
-      "S:t Petri är från 1300-talet och är Malmös äldsta bevarade tegelbyggnad."
-    ],
-    [
-      "Ja",
-      "S:t Petri kyrka",
-      "Historia",
-      "Vad hände i kyrkan i november 1529?",
-      "En folkmassa förstörde helgonbilder och altare",
-      "Tornet rasade",
-      "En dansk kung kröntes",
-      "Kyrkan brann ner",
-      "Bildstormen leddes av Claus Mortensen, som förde den lutherska läran till Malmö."
-    ],
-    [
-      "Ja",
-      "S:t Petri kyrka",
-      "Arkitektur & konst",
-      "Hur hög är altartavlan inne i kyrkan?",
-      "15 meter",
-      "5 meter",
-      "9 meter",
-      "25 meter",
-      "Den är från 1611 och är norra Europas högsta altartavla av trä."
-    ],
-    [
-      "Ja",
-      "Lilla torg",
-      "Historia",
-      "Vilka flyttade hit när Stortorget blev för litet?",
-      "Bagare, slaktare och fiskhandlare",
-      "Guldsmeder och skräddare",
-      "Soldater och officerare",
-      "Präster och munkar",
-      "Torget kom till på 1590-talet. Varje yrke fick sin egen sida av torget."
-    ],
-    [
-      "Ja",
-      "Lilla torg",
-      "Mat & kuriosa",
-      "Över Faxeska gårdens port hänger en druvklase. Vad minner den om?",
-      "En vin- och spritfirma",
-      "En fruktaffär",
-      "En vingård i Malmö",
-      "En målarskola",
-      "Firman hette Ad. Faxe & Söner. Gården är från omkring 1760."
-    ],
-    [
-      "Ja",
-      "Rådhuset",
-      "Historia",
-      "Vad var speciellt med rådhuset när det stod klart på 1540-talet?",
-      "Det var Nordens största",
-      "Det var byggt i trä",
-      "Det hade en kyrka i källaren",
-      "Det låg på en ö",
-      "Både torget och rådhuset räknades som Nordens största. Malmö ville visa sin makt."
-    ],
-    [
-      "Ja",
-      "Rådhuset",
-      "Arkitektur & konst",
-      "Fasaden gjordes om på 1860-talet. I vilken stil?",
-      "Holländsk renässans",
-      "Funkis",
-      "Jugend",
-      "Barock",
-      "Arkitekten hette Helgo Zettervall."
-    ],
-    [
-      "Ja",
-      "Jörgen Kocks hus",
-      "Kultur & personer",
-      "Vilka två uppdrag hade Jörgen Kock på 1500-talet?",
-      "Borgmästare och myntmästare",
-      "Präst och läkare",
-      "Apotekare och bagare",
-      "Amiral och domare",
-      "Han började bygga gården 1523. Den är ett av Malmös bäst bevarade tegelhus från den tiden."
-    ],
-    [
-      "Ja",
-      "Jörgen Kocks hus",
-      "Historia",
-      "Vilken svensk kung bodde här en vecka 1524?",
-      "Gustav Vasa",
-      "Karl X Gustav",
-      "Gustav II Adolf",
-      "Karl XII",
-      "Kungen var i Malmö för att förhandla med danskarna."
-    ],
-    [
-      "Ja",
-      "Centralstationen",
-      "Historia",
-      "Vad hände med stationshuset 1866?",
-      "Det brann",
-      "Det översvämmades",
-      "Det flyttades",
-      "Det sprängdes",
-      "Branden var anlagd. Ett nytt stationshus stod klart 1872."
-    ],
-    [
-      "Ja",
-      "Centralstationen",
-      "Mat & kuriosa",
-      "Vad inreddes på bottenvåningen 1896?",
-      "Väntsalar för kungafamiljen",
-      "En biograf",
-      "Ett badhus",
-      "Ett postmuseum",
-      "Kungen fick en sal och drottningen en annan. Rummen används inte längre som väntsalar."
-    ],
-    [
-      "Ja",
-      "Hippodromen",
-      "Mat & kuriosa",
-      "Vad kunde cirkusgolvet förvandlas till?",
-      "En bassäng med vatten",
-      "En isbana",
-      "Ett dansgolv av glas",
-      "En skjutbana",
-      "Här kunde både sjölejon och artister bada. Huset invigdes som cirkus 1899."
-    ],
-    [
-      "Ja",
-      "Hippodromen",
-      "Historia",
-      "Vad i huset var först i Malmö?",
-      "Hissen",
-      "Telefonen",
-      "Biografen",
-      "Rulltrappan",
-      "Här fanns också restaurang, café, biljard och festsal. I dag är det teater."
-    ],
-    [
-      "Ja",
-      "Den knutna pistolen",
-      "Arkitektur & konst",
-      "Vems död fick konstnären att göra skulpturen?",
-      "John Lennon",
-      "Martin Luther King",
-      "Olof Palme",
-      "John F. Kennedy",
-      "Carl Fredrik Reuterswärd kände John Lennon, som sköts 1980."
-    ],
-    [
-      "Ja",
-      "Den knutna pistolen",
-      "Mat & kuriosa",
-      "Var står ett annat känt exemplar av skulpturen?",
-      "Vid FN i New York",
-      "Vid Eiffeltornet i Paris",
-      "På Röda torget i Moskva",
-      "Vid Buckingham Palace i London",
-      "Det finns ungefär 30 exemplar i världen. Omkring hälften står i Sverige."
-    ],
-    [
-      "Ja",
-      "Turning Torso",
-      "Arkitektur & konst",
-      "Vad inspirerade husets form?",
-      "En människa som vrider sig",
-      "En snäcka",
-      "Ett träd i blåst",
-      "En korkskruv",
-      "Arkitekten Santiago Calatrava gjorde först en skulptur i vit marmor."
-    ],
-    [
-      "Ja",
-      "Turning Torso",
-      "Mat & kuriosa",
-      "Hur mycket är huset vridet från botten till toppen?",
-      "90 grader",
-      "45 grader",
-      "180 grader",
-      "360 grader",
-      "Huset är 190 meter högt och har 54 våningar."
-    ],
-    [
-      "Ja",
-      "Turning Torso",
-      "Mat & kuriosa",
-      "Vad gjorde Felix Baumgartner här 2006?",
-      "Hoppade fallskärm från taket",
-      "Klättrade upp utan rep",
-      "Gick på lina till Köpenhamn",
-      "Cyklade nerför trapporna",
-      "Han landade först på taket med fallskärm och hoppade sedan ner därifrån."
-    ],
-    [
-      "Ja",
-      "Malmö Opera",
-      "Kultur & personer",
-      "Hur stor är den runda scenen som kan snurra?",
-      "20 meter bred",
-      "5 meter bred",
-      "10 meter bred",
-      "40 meter bred",
-      "Hela scenen är 600 kvadratmeter och är en av Europas större."
-    ],
-    [
-      "Ja",
-      "Malmö Opera",
-      "Historia",
-      "Vad hette huset när det öppnade 1944?",
-      "Malmö Stadsteater",
-      "Skånes Operahus",
-      "Hippodromen",
-      "Folkets hus",
-      "Statsminister Per Albin Hansson och kronprinsparet var med på invigningen."
-    ],
-    [
-      "Ja",
-      "Malmö Konsthall",
-      "Arkitektur & konst",
-      "Hur många ljusinsläpp finns det i taket?",
-      "Ungefär 550",
-      "Ungefär 55",
-      "Ungefär 150",
-      "Ungefär 2 000",
-      "Arkitekten Klas Anshelm ville fylla rummet med dagsljus."
-    ],
-    [
-      "Ja",
-      "Malmö Konsthall",
-      "Arkitektur & konst",
-      "Vilken konstnär visades när konsthallen öppnade 1975?",
-      "Edvard Munch",
-      "Pablo Picasso",
-      "Andy Warhol",
-      "Carl Larsson",
-      "Hans berömda målning Skriet var med på utställningen."
-    ],
-    [
-      "Ja",
-      "Ribersborgs kallbadhus",
-      "Historia",
-      "Vad förstörde badhuset julen 1902?",
-      "En storm",
-      "En brand",
-      "Ett fartyg",
-      "Ett isberg",
-      "Badhuset öppnade 1898 och byggdes snabbt upp igen efter stormen."
-    ],
-    [
-      "Ja",
-      "Ribersborgs kallbadhus",
-      "Mat & kuriosa",
-      "Vad togs bort från badhuset 1965?",
-      "Hopptornet",
-      "Bastun",
-      "Bryggan",
-      "Caféet",
-      "Året efter tog Malmö stad över badhuset."
-    ],
-    [
-      "Ja",
-      "Mazetti",
-      "Mat & kuriosa",
-      "Vad tillverkades i den gamla fabriken?",
-      "Choklad",
-      "Korv",
-      "Öl",
-      "Glass",
-      "Dansken Emil Nissen startade fabriken 1888."
-    ],
-    [
-      "Ja",
-      "Mazetti",
-      "Kultur & personer",
-      "Vad blev fabriken 2006?",
-      "Ett kulturhus",
-      "Ett sjukhus",
-      "Ett varuhus",
-      "Ett fängelse",
-      "Tillverkningen i Malmö upphörde 1992."
-    ],
-    [
-      "Ja",
-      "Överallt",
-      "Historia",
-      "Vilket land hörde Malmö till före 1658?",
-      "Danmark",
-      "Norge",
-      "Tyskland",
-      "Polen",
-      "Freden i Roskilde 1658 gjorde Malmö svenskt."
-    ],
-    [
-      "Ja",
-      "Överallt",
-      "Historia",
-      "Vad drog Malmös första spårvagnar 1887?",
-      "Hästar",
-      "Ångmaskiner",
-      "Oxar",
-      "Elmotorer",
-      "De elektriska spårvagnarna kom 1906."
-    ],
-    [
-      "Ja",
-      "Överallt",
-      "Kultur & personer",
-      "Vad är Claus Mortensen känd för?",
-      "Han förde den lutherska läran till Malmö",
-      "Han ritade Stortorget",
-      "Han startade Malmö FF",
-      "Han byggde Öresundsbron",
-      "Han predikade vid nuvarande Pildammarna den 29 maj 1527."
-    ],
-    [
-      "Ja",
-      "Överallt",
-      "Kultur & personer",
-      "Vilken berömd regissör arbetade på Malmö stadsteater på 1950-talet?",
-      "Ingmar Bergman",
-      "Victor Sjöström",
-      "Lasse Hallström",
-      "Roy Andersson",
-      "Han kallade den stora scenen Stora Bu och den lilla Lilla pip."
-    ],
-    [
-      "Ja",
-      "Överallt",
-      "Kultur & personer",
-      "Vilken poet tog studenten på Malmö latinskola 1917?",
-      "Hjalmar Gullberg",
-      "Karin Boye",
-      "Nils Ferlin",
-      "Gunnar Ekelöf",
-      "Han tog examen med lysande betyg."
-    ],
-    [
-      "Ja",
-      "Överallt",
-      "Arkitektur & konst",
-      "Sant eller falskt: Turning Torso är Nordens högsta byggnad.",
-      "Falskt",
-      "Sant",
-      "",
-      "",
-      "Karlatornet i Göteborg är högre: 246 meter mot 190 meter."
-    ],
-    [
-      "Ja",
-      "Överallt",
-      "Kultur & personer",
-      "Sveriges första rockskiva spelades in i Malmö. Vilken stad nämns i titeln?",
-      "Stockholm",
-      "Malmö",
-      "Göteborg",
-      "New York",
-      "Låten hette Stockholm Rock, trots att den spelades in hemma i Malmö."
-    ],
-    [
-      "Ja",
-      "Överallt",
-      "Mat & kuriosa",
-      "Vilket stort bageri började på Södra Förstadsgatan?",
-      "Pågen",
-      "Polarbröd",
-      "Fazer",
-      "Skogaholm",
-      "Det hette först Påhlssons Bageri."
-    ]
-  ],
-  "platser": [
-    [
-      "Plats",
-      "Latitud",
-      "Longitud"
-    ],
-    [
-      "Överallt",
-      "",
-      ""
-    ],
-    [
-      "Karl X Gustav-statyn",
-      "55.606133",
-      "13.000244"
-    ],
-    [
-      "Apoteket Lejonet",
-      "55.605715",
-      "13.001613"
-    ],
-    [
-      "Davidshallsbron",
-      "55.601123",
-      "13.000827"
-    ],
-    [
-      "Malmöhus slott",
-      "55.60474",
-      "12.98759"
-    ],
-    [
-      "S:t Petri kyrka",
-      "55.60694",
-      "13.00361"
-    ],
-    [
-      "Lilla torg",
-      "55.6054",
-      "12.99895"
-    ],
-    [
-      "Rådhuset",
-      "55.606454",
-      "13.00137"
-    ],
-    [
-      "Jörgen Kocks hus",
-      "55.606917",
-      "12.998826"
-    ],
-    [
-      "Centralstationen",
-      "55.60944",
-      "13.00083"
-    ],
-    [
-      "Hippodromen",
-      "55.605472",
-      "13.003114"
-    ],
-    [
-      "Den knutna pistolen",
-      "55.60875",
-      "12.99724"
-    ],
-    [
-      "Turning Torso",
-      "55.613324",
-      "12.976362"
-    ],
-    [
-      "Malmö Opera",
-      "55.59611",
-      "12.99639"
-    ],
-    [
-      "Malmö Konsthall",
-      "55.595403",
-      "12.999128"
-    ],
-    [
-      "Ribersborgs kallbadhus",
-      "55.605246",
-      "12.96535"
-    ],
-    [
-      "Mazetti",
-      "55.594509",
-      "13.007693"
-    ]
-  ],
-  "engelska": [
-    [
-      "Plats",
-      "Fråga",
-      "Rätt",
-      "Fel1",
-      "Fel2",
-      "Fel3",
-      "Fakta"
-    ],
-    [
-      "Statue of Charles X Gustav",
-      "Why does Charles X Gustav stand on Stortorget?",
-      "Skåne became Swedish under him",
-      "He founded Malmö",
-      "He was born in Malmö",
-      "He built Malmö Castle",
-      "In the Peace of Roskilde in 1658, Skåne passed from Denmark to Sweden."
-    ],
-    [
-      "Statue of Charles X Gustav",
-      "In which year was the statue put up?",
-      "1896",
-      "1658",
-      "1923",
-      "1976",
-      "John Börjeson made the statue. It was put up the same year as a big exhibition in Malmö."
-    ],
-    [
-      "The Lion Pharmacy",
-      "Look at the facade. What are the cherubs doing?",
-      "They work as pharmacists",
-      "They play instruments",
-      "They bake bread",
-      "They are fishing",
-      "The house was built in 1896 for the pharmacist John Tesch. His bust is also on the facade."
-    ],
-    [
-      "The Lion Pharmacy",
-      "When was the Lion Pharmacy founded?",
-      "1571",
-      "1658",
-      "1750",
-      "1896",
-      "It is the oldest pharmacy within Sweden's present borders. Today's building is from 1896."
-    ],
-    [
-      "Davidshallsbron",
-      "Whose shoes are on the bridge?",
-      "Artists connected to Malmö",
-      "Malmö FF football players",
-      "The city's mayors",
-      "Sailors from the harbour",
-      "The artwork is called Way To Go and opened in 2014. Åsa Maria Bengtsson made the bronze shoes."
-    ],
-    [
-      "Davidshallsbron",
-      "What do the shoes point towards?",
-      "A place that mattered to the artist",
-      "Stortorget",
-      "Copenhagen",
-      "The artist's grave",
-      "Stand behind a pair of shoes and look the same way!"
-    ],
-    [
-      "Malmö Castle",
-      "What was the castle used for between 1828 and 1909?",
-      "Prison",
-      "Hospital",
-      "School",
-      "Brewery",
-      "The castle has been a museum since 1937."
-    ],
-    [
-      "Malmö Castle",
-      "What is special about Malmö Castle?",
-      "It is the oldest surviving Renaissance castle in the Nordic countries",
-      "It is the largest castle in the Nordic countries",
-      "It is Sweden's tallest castle",
-      "It is built entirely of wood",
-      "The Danish king Christian III had the castle built in the 1530s."
-    ],
-    [
-      "St. Peter's Church",
-      "What is the church built of?",
-      "Brick",
-      "Marble",
-      "Wood",
-      "Concrete",
-      "St. Peter's is from the 14th century and is Malmö's oldest surviving brick building."
-    ],
-    [
-      "St. Peter's Church",
-      "What happened in the church in November 1529?",
-      "A crowd destroyed images of saints and altars",
-      "The tower collapsed",
-      "A Danish king was crowned",
-      "The church burned down",
-      "The attack was led by Claus Mortensen, who brought Lutheran teaching to Malmö."
-    ],
-    [
-      "St. Peter's Church",
-      "How tall is the altarpiece inside the church?",
-      "15 metres",
-      "5 metres",
-      "9 metres",
-      "25 metres",
-      "It is from 1611 and is the tallest wooden altarpiece in northern Europe."
-    ],
-    [
-      "Lilla torg",
-      "Who moved here when Stortorget became too small?",
-      "Bakers, butchers and fishmongers",
-      "Goldsmiths and tailors",
-      "Soldiers and officers",
-      "Priests and monks",
-      "The square dates from the 1590s. Each trade got its own side of the square."
-    ],
-    [
-      "Lilla torg",
-      "A bunch of grapes hangs above the gate of Faxeska gården. What does it recall?",
-      "A wine and spirits company",
-      "A fruit shop",
-      "A vineyard in Malmö",
-      "A school of painting",
-      "The company was called Ad. Faxe & Söner. The house is from around 1760."
-    ],
-    [
-      "The Town Hall",
-      "What was special about the town hall when it was finished in the 1540s?",
-      "It was the largest in the Nordic countries",
-      "It was built of wood",
-      "It had a church in the cellar",
-      "It stood on an island",
-      "Both the square and the town hall were considered the largest in the Nordic countries. Malmö wanted to show its power."
-    ],
-    [
-      "The Town Hall",
-      "The facade was rebuilt in the 1860s. In which style?",
-      "Dutch Renaissance",
-      "Functionalism",
-      "Art Nouveau",
-      "Baroque",
-      "The architect was Helgo Zettervall."
-    ],
-    [
-      "Jörgen Kock's House",
-      "Which two posts did Jörgen Kock hold in the 16th century?",
-      "Mayor and mint master",
-      "Priest and doctor",
-      "Pharmacist and baker",
-      "Admiral and judge",
-      "He began building the house in 1523. It is one of Malmö's best-preserved brick houses from that time."
-    ],
-    [
-      "Jörgen Kock's House",
-      "Which Swedish king stayed here for a week in 1524?",
-      "Gustav Vasa",
-      "Charles X Gustav",
-      "Gustavus Adolphus",
-      "Charles XII",
-      "The king was in Malmö to negotiate with the Danes."
-    ],
-    [
-      "Central Station",
-      "What happened to the station building in 1866?",
-      "It caught fire",
-      "It was flooded",
-      "It was moved",
-      "It was blown up",
-      "It was arson. A new station building was finished in 1872."
-    ],
-    [
-      "Central Station",
-      "What was fitted out on the ground floor in 1896?",
-      "Waiting rooms for the royal family",
-      "A cinema",
-      "A bathhouse",
-      "A postal museum",
-      "The king had one room and the queen another. They are no longer used as waiting rooms."
-    ],
-    [
-      "Hippodromen",
-      "What could the circus floor be turned into?",
-      "A pool of water",
-      "An ice rink",
-      "A glass dance floor",
-      "A shooting range",
-      "Both sea lions and performers could swim here. The house opened as a circus in 1899."
-    ],
-    [
-      "Hippodromen",
-      "What in the building was the first in Malmö?",
-      "The lift",
-      "The telephone",
-      "The cinema",
-      "The escalator",
-      "There was also a restaurant, café, billiards and a ballroom. Today it is a theatre."
-    ],
-    [
-      "The Knotted Gun",
-      "Whose death made the artist create the sculpture?",
-      "John Lennon",
-      "Martin Luther King",
-      "Olof Palme",
-      "John F. Kennedy",
-      "Carl Fredrik Reuterswärd knew John Lennon, who was shot in 1980."
-    ],
-    [
-      "The Knotted Gun",
-      "Where is another famous copy of the sculpture?",
-      "At the UN in New York",
-      "At the Eiffel Tower in Paris",
-      "On Red Square in Moscow",
-      "At Buckingham Palace in London",
-      "There are about 30 copies in the world. Around half of them are in Sweden."
-    ],
-    [
-      "Turning Torso",
-      "What inspired the shape of the building?",
-      "A twisting human being",
-      "A seashell",
-      "A tree in the wind",
-      "A corkscrew",
-      "The architect Santiago Calatrava first made a sculpture in white marble."
-    ],
-    [
-      "Turning Torso",
-      "How much does the building twist from bottom to top?",
-      "90 degrees",
-      "45 degrees",
-      "180 degrees",
-      "360 degrees",
-      "The building is 190 metres tall and has 54 floors."
-    ],
-    [
-      "Turning Torso",
-      "What did Felix Baumgartner do here in 2006?",
-      "Parachuted off the roof",
-      "Climbed up without a rope",
-      "Walked a tightrope to Copenhagen",
-      "Cycled down the stairs",
-      "He first landed on the roof by parachute and then jumped off it."
-    ],
-    [
-      "Malmö Opera",
-      "How big is the round revolving stage?",
-      "20 metres wide",
-      "5 metres wide",
-      "10 metres wide",
-      "40 metres wide",
-      "The whole stage is 600 square metres and is one of the larger ones in Europe."
-    ],
-    [
-      "Malmö Opera",
-      "What was the building called when it opened in 1944?",
-      "Malmö City Theatre",
-      "Skåne Opera House",
-      "Hippodromen",
-      "The People's House",
-      "Prime Minister Per Albin Hansson and the Crown Prince couple attended the opening."
-    ],
-    [
-      "Malmö Konsthall",
-      "How many skylights are there in the roof?",
-      "About 550",
-      "About 55",
-      "About 150",
-      "About 2,000",
-      "The architect Klas Anshelm wanted to fill the room with daylight."
-    ],
-    [
-      "Malmö Konsthall",
-      "Which artist was shown when the art hall opened in 1975?",
-      "Edvard Munch",
-      "Pablo Picasso",
-      "Andy Warhol",
-      "Carl Larsson",
-      "His famous work The Scream was in the exhibition."
-    ],
-    [
-      "Ribersborg open-air bath",
-      "What destroyed the bathhouse at Christmas 1902?",
-      "A storm",
-      "A fire",
-      "A ship",
-      "An iceberg",
-      "The bathhouse opened in 1898 and was quickly rebuilt after the storm."
-    ],
-    [
-      "Ribersborg open-air bath",
-      "What was removed from the bathhouse in 1965?",
-      "The diving tower",
-      "The sauna",
-      "The jetty",
-      "The café",
-      "The year after, the City of Malmö took over the bathhouse."
-    ],
-    [
-      "Mazetti",
-      "What was made in the old factory?",
-      "Chocolate",
-      "Sausages",
-      "Beer",
-      "Ice cream",
-      "The Dane Emil Nissen started the factory in 1888."
-    ],
-    [
-      "Mazetti",
-      "What did the factory become in 2006?",
-      "A cultural centre",
-      "A hospital",
-      "A department store",
-      "A prison",
-      "Production in Malmö ended in 1992."
-    ],
-    [
-      "Anywhere",
-      "Which country did Malmö belong to before 1658?",
-      "Denmark",
-      "Norway",
-      "Germany",
-      "Poland",
-      "The Peace of Roskilde in 1658 made Malmö Swedish."
-    ],
-    [
-      "Anywhere",
-      "What pulled Malmö's first trams in 1887?",
-      "Horses",
-      "Steam engines",
-      "Oxen",
-      "Electric motors",
-      "The electric trams arrived in 1906."
-    ],
-    [
-      "Anywhere",
-      "What is Claus Mortensen known for?",
-      "He brought Lutheran teaching to Malmö",
-      "He designed Stortorget",
-      "He founded Malmö FF",
-      "He built the Öresund Bridge",
-      "He preached near today's Pildammarna park on 29 May 1527."
-    ],
-    [
-      "Anywhere",
-      "Which famous director worked at Malmö City Theatre in the 1950s?",
-      "Ingmar Bergman",
-      "Victor Sjöström",
-      "Lasse Hallström",
-      "Roy Andersson",
-      "He nicknamed the big stage Stora Bu (\"Big Boo\") and the small one Lilla pip (\"Little Peep\")."
-    ],
-    [
-      "Anywhere",
-      "Which poet graduated from Malmö Latin School in 1917?",
-      "Hjalmar Gullberg",
-      "Karin Boye",
-      "Nils Ferlin",
-      "Gunnar Ekelöf",
-      "He graduated with brilliant grades."
-    ],
-    [
-      "Anywhere",
-      "True or false: Turning Torso is the tallest building in the Nordic countries.",
-      "False",
-      "True",
-      "",
-      "",
-      "Karlatornet in Gothenburg is taller: 246 metres against 190 metres."
-    ],
-    [
-      "Anywhere",
-      "Sweden's first rock record was made in Malmö. Which city is in the title?",
-      "Stockholm",
-      "Malmö",
-      "Gothenburg",
-      "New York",
-      "The song was called Stockholm Rock, even though it was recorded at home in Malmö."
-    ],
-    [
-      "Anywhere",
-      "Which big bakery started on Södra Förstadsgatan?",
-      "Pågen",
-      "Polarbröd",
-      "Fazer",
-      "Skogaholm",
-      "It was first called Påhlssons Bageri."
-    ]
-  ],
-  "tyska": [
-    [
-      "Plats",
-      "Fråga",
-      "Rätt",
-      "Fel1",
-      "Fel2",
-      "Fel3",
-      "Fakta"
-    ],
-    [
-      "Statue von Karl X. Gustav",
-      "Warum steht gerade Karl X. Gustav auf dem Stortorget?",
-      "Unter ihm wurde Schonen schwedisch",
-      "Er gründete Malmö",
-      "Er wurde in Malmö geboren",
-      "Er baute das Schloss Malmöhus",
-      "Mit dem Frieden von Roskilde 1658 ging Schonen von Dänemark an Schweden."
-    ],
-    [
-      "Statue von Karl X. Gustav",
-      "In welchem Jahr wurde die Statue aufgestellt?",
-      "1896",
-      "1658",
-      "1923",
-      "1976",
-      "John Börjeson schuf die Statue. Sie wurde im Jahr einer großen Ausstellung in Malmö aufgestellt."
-    ],
-    [
-      "Löwenapotheke",
-      "Schau dir die Fassade an. Was machen die Engelchen?",
-      "Sie arbeiten als Apotheker",
-      "Sie spielen Instrumente",
-      "Sie backen Brot",
-      "Sie angeln",
-      "Das Haus wurde 1896 für den Apotheker John Tesch gebaut. Auch seine Büste ist an der Fassade."
-    ],
-    [
-      "Löwenapotheke",
-      "Wann wurde die Löwenapotheke gegründet?",
-      "1571",
-      "1658",
-      "1750",
-      "1896",
-      "Sie ist die älteste Apotheke innerhalb der heutigen Grenzen Schwedens. Das heutige Haus ist von 1896."
-    ],
-    [
-      "Davidshallsbron",
-      "Wessen Schuhe stehen auf der Brücke?",
-      "Künstler mit Verbindung zu Malmö",
-      "Fußballspieler von Malmö FF",
-      "Die Bürgermeister der Stadt",
-      "Seeleute aus dem Hafen",
-      "Das Kunstwerk heißt Way To Go und wurde 2014 eingeweiht. Åsa Maria Bengtsson schuf die Bronzeschuhe."
-    ],
-    [
-      "Davidshallsbron",
-      "Wohin zeigen die Schuhe?",
-      "Auf einen Ort, der dem Künstler wichtig war",
-      "Auf den Stortorget",
-      "Nach Kopenhagen",
-      "Auf das Grab des Künstlers",
-      "Stell dich hinter ein Paar Schuhe und schau in dieselbe Richtung!"
-    ],
-    [
-      "Schloss Malmöhus",
-      "Wozu diente das Schloss zwischen 1828 und 1909?",
-      "Gefängnis",
-      "Krankenhaus",
-      "Schule",
-      "Brauerei",
-      "Seit 1937 ist das Schloss ein Museum."
-    ],
-    [
-      "Schloss Malmöhus",
-      "Was ist das Besondere am Schloss Malmöhus?",
-      "Es ist das älteste erhaltene Renaissanceschloss Nordeuropas",
-      "Es ist das größte Schloss Nordeuropas",
-      "Es ist das höchste Schloss Schwedens",
-      "Es ist ganz aus Holz gebaut",
-      "Der dänische König Christian III. ließ das Schloss in den 1530er Jahren bauen."
-    ],
-    [
-      "St.-Petri-Kirche",
-      "Woraus ist die Kirche gebaut?",
-      "Backstein",
-      "Marmor",
-      "Holz",
-      "Beton",
-      "St. Petri stammt aus dem 14. Jahrhundert und ist Malmös ältester erhaltener Backsteinbau."
-    ],
-    [
-      "St.-Petri-Kirche",
-      "Was geschah im November 1529 in der Kirche?",
-      "Eine Menschenmenge zerstörte Heiligenbilder und Altäre",
-      "Der Turm stürzte ein",
-      "Ein dänischer König wurde gekrönt",
-      "Die Kirche brannte ab",
-      "Den Bildersturm führte Claus Mortensen an, der die lutherische Lehre nach Malmö brachte."
-    ],
-    [
-      "St.-Petri-Kirche",
-      "Wie hoch ist der Altar in der Kirche?",
-      "15 Meter",
-      "5 Meter",
-      "9 Meter",
-      "25 Meter",
-      "Er ist von 1611 und der höchste Holzaltar Nordeuropas."
-    ],
-    [
-      "Lilla torg",
-      "Wer zog hierher, als der Stortorget zu klein wurde?",
-      "Bäcker, Metzger und Fischhändler",
-      "Goldschmiede und Schneider",
-      "Soldaten und Offiziere",
-      "Priester und Mönche",
-      "Der Platz entstand in den 1590er Jahren. Jeder Beruf bekam seine eigene Seite des Platzes."
-    ],
-    [
-      "Lilla torg",
-      "Über dem Tor von Faxeska gården hängt eine Weintraube. Woran erinnert sie?",
-      "An eine Wein- und Spirituosenfirma",
-      "An einen Obstladen",
-      "An einen Weinberg in Malmö",
-      "An eine Malschule",
-      "Die Firma hieß Ad. Faxe & Söner. Das Haus ist von etwa 1760."
-    ],
-    [
-      "Rathaus",
-      "Was war das Besondere am Rathaus, als es in den 1540er Jahren fertig war?",
-      "Es war das größte Nordeuropas",
-      "Es war aus Holz gebaut",
-      "Es hatte eine Kirche im Keller",
-      "Es stand auf einer Insel",
-      "Platz und Rathaus galten als die größten Nordeuropas. Malmö wollte seine Macht zeigen."
-    ],
-    [
-      "Rathaus",
-      "Die Fassade wurde in den 1860er Jahren umgebaut. In welchem Stil?",
-      "Niederländische Renaissance",
-      "Funktionalismus",
-      "Jugendstil",
-      "Barock",
-      "Der Architekt hieß Helgo Zettervall."
-    ],
-    [
-      "Jörgen-Kock-Haus",
-      "Welche zwei Ämter hatte Jörgen Kock im 16. Jahrhundert?",
-      "Bürgermeister und Münzmeister",
-      "Priester und Arzt",
-      "Apotheker und Bäcker",
-      "Admiral und Richter",
-      "Er begann 1523 mit dem Bau. Es ist eines der besterhaltenen Backsteinhäuser Malmös aus dieser Zeit."
-    ],
-    [
-      "Jörgen-Kock-Haus",
-      "Welcher schwedische König wohnte hier 1524 eine Woche lang?",
-      "Gustav Vasa",
-      "Karl X. Gustav",
-      "Gustav II. Adolf",
-      "Karl XII.",
-      "Der König war in Malmö, um mit den Dänen zu verhandeln."
-    ],
-    [
-      "Hauptbahnhof",
-      "Was geschah 1866 mit dem Bahnhofsgebäude?",
-      "Es brannte",
-      "Es wurde überschwemmt",
-      "Es wurde versetzt",
-      "Es wurde gesprengt",
-      "Es war Brandstiftung. Ein neues Bahnhofsgebäude war 1872 fertig."
-    ],
-    [
-      "Hauptbahnhof",
-      "Was wurde 1896 im Erdgeschoss eingerichtet?",
-      "Wartesäle für die Königsfamilie",
-      "Ein Kino",
-      "Ein Badehaus",
-      "Ein Postmuseum",
-      "Der König bekam einen Saal, die Königin einen anderen. Sie dienen nicht mehr als Wartesäle."
-    ],
-    [
-      "Hippodromen",
-      "In was ließ sich der Zirkusboden verwandeln?",
-      "In ein Wasserbecken",
-      "In eine Eisbahn",
-      "In eine Tanzfläche aus Glas",
-      "In einen Schießstand",
-      "Hier konnten Seelöwen und Artisten baden. Das Haus wurde 1899 als Zirkus eröffnet."
-    ],
-    [
-      "Hippodromen",
-      "Was in dem Haus war das erste in Malmö?",
-      "Der Aufzug",
-      "Das Telefon",
-      "Das Kino",
-      "Die Rolltreppe",
-      "Es gab auch Restaurant, Café, Billard und Festsaal. Heute ist es ein Theater."
-    ],
-    [
-      "Der verknotete Revolver",
-      "Wessen Tod brachte den Künstler zu dieser Skulptur?",
-      "John Lennon",
-      "Martin Luther King",
-      "Olof Palme",
-      "John F. Kennedy",
-      "Carl Fredrik Reuterswärd kannte John Lennon, der 1980 erschossen wurde."
-    ],
-    [
-      "Der verknotete Revolver",
-      "Wo steht ein anderes bekanntes Exemplar der Skulptur?",
-      "Bei der UNO in New York",
-      "Am Eiffelturm in Paris",
-      "Auf dem Roten Platz in Moskau",
-      "Am Buckingham Palace in London",
-      "Weltweit gibt es etwa 30 Exemplare. Rund die Hälfte steht in Schweden."
-    ],
-    [
-      "Turning Torso",
-      "Was inspirierte die Form des Hauses?",
-      "Ein Mensch, der sich dreht",
-      "Eine Muschel",
-      "Ein Baum im Wind",
-      "Ein Korkenzieher",
-      "Der Architekt Santiago Calatrava schuf zuerst eine Skulptur aus weißem Marmor."
-    ],
-    [
-      "Turning Torso",
-      "Wie stark ist das Haus von unten bis oben gedreht?",
-      "90 Grad",
-      "45 Grad",
-      "180 Grad",
-      "360 Grad",
-      "Das Haus ist 190 Meter hoch und hat 54 Stockwerke."
-    ],
-    [
-      "Turning Torso",
-      "Was machte Felix Baumgartner hier 2006?",
-      "Sprang mit dem Fallschirm vom Dach",
-      "Kletterte ohne Seil hinauf",
-      "Lief auf einem Seil nach Kopenhagen",
-      "Fuhr mit dem Rad die Treppen hinunter",
-      "Er landete zuerst mit dem Fallschirm auf dem Dach und sprang dann hinunter."
-    ],
-    [
-      "Malmö Opera",
-      "Wie groß ist die runde Drehbühne?",
-      "20 Meter breit",
-      "5 Meter breit",
-      "10 Meter breit",
-      "40 Meter breit",
-      "Die ganze Bühne ist 600 Quadratmeter groß und eine der größeren Europas."
-    ],
-    [
-      "Malmö Opera",
-      "Wie hieß das Haus bei der Eröffnung 1944?",
-      "Stadttheater Malmö",
-      "Opernhaus Schonen",
-      "Hippodromen",
-      "Volkshaus",
-      "Ministerpräsident Per Albin Hansson und das Kronprinzenpaar waren bei der Eröffnung dabei."
-    ],
-    [
-      "Malmö Konsthall",
-      "Wie viele Oberlichter hat das Dach?",
-      "Etwa 550",
-      "Etwa 55",
-      "Etwa 150",
-      "Etwa 2.000",
-      "Der Architekt Klas Anshelm wollte den Raum mit Tageslicht füllen."
-    ],
-    [
-      "Malmö Konsthall",
-      "Welcher Künstler wurde zur Eröffnung 1975 gezeigt?",
-      "Edvard Munch",
-      "Pablo Picasso",
-      "Andy Warhol",
-      "Carl Larsson",
-      "Sein berühmtes Werk Der Schrei war in der Ausstellung zu sehen."
-    ],
-    [
-      "Kaltbadehaus Ribersborg",
-      "Was zerstörte das Badehaus an Weihnachten 1902?",
-      "Ein Sturm",
-      "Ein Feuer",
-      "Ein Schiff",
-      "Ein Eisberg",
-      "Das Badehaus öffnete 1898 und wurde nach dem Sturm schnell wieder aufgebaut."
-    ],
-    [
-      "Kaltbadehaus Ribersborg",
-      "Was wurde 1965 am Badehaus abgebaut?",
-      "Der Sprungturm",
-      "Die Sauna",
-      "Der Steg",
-      "Das Café",
-      "Ein Jahr später übernahm die Stadt Malmö das Badehaus."
-    ],
-    [
-      "Mazetti",
-      "Was wurde in der alten Fabrik hergestellt?",
-      "Schokolade",
-      "Wurst",
-      "Bier",
-      "Speiseeis",
-      "Der Däne Emil Nissen gründete die Fabrik 1888."
-    ],
-    [
-      "Mazetti",
-      "Was wurde 2006 aus der Fabrik?",
-      "Ein Kulturhaus",
-      "Ein Krankenhaus",
-      "Ein Kaufhaus",
-      "Ein Gefängnis",
-      "Die Produktion in Malmö endete 1992."
-    ],
-    [
-      "Überall",
-      "Zu welchem Land gehörte Malmö vor 1658?",
-      "Dänemark",
-      "Norwegen",
-      "Deutschland",
-      "Polen",
-      "Der Frieden von Roskilde 1658 machte Malmö schwedisch."
-    ],
-    [
-      "Überall",
-      "Was zog 1887 die ersten Straßenbahnen in Malmö?",
-      "Pferde",
-      "Dampfmaschinen",
-      "Ochsen",
-      "Elektromotoren",
-      "Die elektrischen Straßenbahnen kamen 1906."
-    ],
-    [
-      "Überall",
-      "Wofür ist Claus Mortensen bekannt?",
-      "Er brachte die lutherische Lehre nach Malmö",
-      "Er entwarf den Stortorget",
-      "Er gründete Malmö FF",
-      "Er baute die Öresundbrücke",
-      "Er predigte am 29. Mai 1527 beim heutigen Park Pildammarna."
-    ],
-    [
-      "Überall",
-      "Welcher berühmte Regisseur arbeitete in den 1950er Jahren am Stadttheater Malmö?",
-      "Ingmar Bergman",
-      "Victor Sjöström",
-      "Lasse Hallström",
-      "Roy Andersson",
-      "Er nannte die große Bühne Stora Bu („Großes Buh“) und die kleine Lilla pip („Kleiner Pieps“)."
-    ],
-    [
-      "Überall",
-      "Welcher Dichter machte 1917 an der Lateinschule Malmö Abitur?",
-      "Hjalmar Gullberg",
-      "Karin Boye",
-      "Nils Ferlin",
-      "Gunnar Ekelöf",
-      "Er bestand mit glänzenden Noten."
-    ],
-    [
-      "Überall",
-      "Richtig oder falsch: Turning Torso ist das höchste Gebäude Nordeuropas.",
-      "Falsch",
-      "Richtig",
-      "",
-      "",
-      "Karlatornet in Göteborg ist höher: 246 Meter gegenüber 190 Metern."
-    ],
-    [
-      "Überall",
-      "Schwedens erste Rockplatte entstand in Malmö. Welche Stadt steht im Titel?",
-      "Stockholm",
-      "Malmö",
-      "Göteborg",
-      "New York",
-      "Der Titel hieß Stockholm Rock, obwohl er zu Hause in Malmö aufgenommen wurde."
-    ],
-    [
-      "Überall",
-      "Welche Großbäckerei begann in der Södra Förstadsgatan?",
-      "Pågen",
-      "Polarbröd",
-      "Fazer",
-      "Skogaholm",
-      "Sie hieß zuerst Påhlssons Bageri."
-    ]
-  ]
+"fragor": [
+["Visa", "Plats", "Kategori", "Fråga", "Rätt svar", "Fel svar 1", "Fel svar 2", "Fel svar 3", "Visste du att"],
+["Ja", "Karl X Gustav-statyn", "Historia", "Varför står just Karl X Gustav på Stortorget?", "Skåne blev svenskt under honom", "Han grundade Malmö", "Han föddes i Malmö", "Han byggde Malmöhus slott", "Genom freden i Roskilde 1658 gick Skåne från Danmark till Sverige."],
+["Ja", "Karl X Gustav-statyn", "Arkitektur & konst", "Vilket år restes statyn?", "1896", "1658", "1923", "1976", "John Börjeson gjorde statyn. Den kom på plats samma år som en stor utställning hölls i Malmö."],
+["Ja", "Apoteket Lejonet", "Mat & kuriosa", "Titta på fasaden. Vad gör änglabarnen?", "De arbetar som apotekare", "De spelar instrument", "De bakar bröd", "De fiskar", "Huset byggdes 1896 för apotekaren John Tesch. Hans byst sitter också på fasaden."],
+["Ja", "Apoteket Lejonet", "Historia", "När grundades apoteket Lejonet?", "1571", "1658", "1750", "1896", "Det är det äldsta apoteket inom Sveriges nuvarande gränser. Dagens hus är från 1896."],
+["Ja", "Davidshallsbron", "Kultur & personer", "Vems skor står på bron?", "Artister med koppling till Malmö", "Fotbollsspelare i Malmö FF", "Stadens borgmästare", "Sjömän från hamnen", "Konstverket heter Way To Go och invigdes 2014. Åsa Maria Bengtsson har gjort bronsskorna."],
+["Ja", "Davidshallsbron", "Arkitektur & konst", "Vad pekar skorna mot?", "En plats som var viktig för artisten", "Stortorget", "Köpenhamn", "Artistens grav", "Ställ dig bakom ett par skor och titta åt samma håll!"],
+["Ja", "Malmöhus slott", "Historia", "Vad användes slottet till mellan 1828 och 1909?", "Fängelse", "Sjukhus", "Skola", "Bryggeri", "Sedan 1937 är slottet museum."],
+["Ja", "Malmöhus slott", "Arkitektur & konst", "Vad är speciellt med Malmöhus slott?", "Det är Nordens äldsta bevarade renässansslott", "Det är Nordens största slott", "Det är Sveriges högsta slott", "Det är byggt helt i trä", "Den danske kungen Christian III lät bygga slottet på 1530-talet."],
+["Ja", "S:t Petri kyrka", "Arkitektur & konst", "Vad är kyrkan byggd av?", "Tegel", "Marmor", "Trä", "Betong", "S:t Petri är från 1300-talet och är Malmös äldsta bevarade tegelbyggnad."],
+["Ja", "S:t Petri kyrka", "Historia", "Vad hände i kyrkan i november 1529?", "En folkmassa förstörde helgonbilder och altare", "Tornet rasade", "En dansk kung kröntes", "Kyrkan brann ner", "Bildstormen leddes av Claus Mortensen, som förde den lutherska läran till Malmö."],
+["Ja", "S:t Petri kyrka", "Arkitektur & konst", "Hur hög är altartavlan inne i kyrkan?", "15 meter", "5 meter", "9 meter", "25 meter", "Den är från 1611 och är norra Europas högsta altartavla av trä."],
+["Ja", "Lilla torg", "Historia", "Vilka flyttade hit när Stortorget blev för litet?", "Bagare, slaktare och fiskhandlare", "Guldsmeder och skräddare", "Soldater och officerare", "Präster och munkar", "Torget kom till på 1590-talet. Varje yrke fick sin egen sida av torget."],
+["Ja", "Lilla torg", "Mat & kuriosa", "Över Faxeska gårdens port hänger en druvklase. Vad minner den om?", "En vin- och spritfirma", "En fruktaffär", "En vingård i Malmö", "En målarskola", "Firman hette Ad. Faxe & Söner. Gården är från omkring 1760."],
+["Ja", "Rådhuset", "Historia", "Vad var speciellt med rådhuset när det stod klart på 1540-talet?", "Det var Nordens största", "Det var byggt i trä", "Det hade en kyrka i källaren", "Det låg på en ö", "Både torget och rådhuset räknades som Nordens största. Malmö ville visa sin makt."],
+["Ja", "Rådhuset", "Arkitektur & konst", "Fasaden gjordes om på 1860-talet. I vilken stil?", "Holländsk renässans", "Funkis", "Jugend", "Barock", "Arkitekten hette Helgo Zettervall."],
+["Ja", "Jörgen Kocks hus", "Kultur & personer", "Vilka två uppdrag hade Jörgen Kock på 1500-talet?", "Borgmästare och myntmästare", "Präst och läkare", "Apotekare och bagare", "Amiral och domare", "Han började bygga gården 1523. Den är ett av Malmös bäst bevarade tegelhus från den tiden."],
+["Ja", "Jörgen Kocks hus", "Historia", "Vilken svensk kung bodde här en vecka 1524?", "Gustav Vasa", "Karl X Gustav", "Gustav II Adolf", "Karl XII", "Kungen var i Malmö för att förhandla med danskarna."],
+["Ja", "Centralstationen", "Historia", "Vad hände med stationshuset 1866?", "Det brann", "Det översvämmades", "Det flyttades", "Det sprängdes", "Branden var anlagd. Ett nytt stationshus stod klart 1872."],
+["Ja", "Centralstationen", "Mat & kuriosa", "Vad inreddes på bottenvåningen 1896?", "Väntsalar för kungafamiljen", "En biograf", "Ett badhus", "Ett postmuseum", "Kungen fick en sal och drottningen en annan. Rummen används inte längre som väntsalar."],
+["Ja", "Hippodromen", "Mat & kuriosa", "Vad kunde cirkusgolvet förvandlas till?", "En bassäng med vatten", "En isbana", "Ett dansgolv av glas", "En skjutbana", "Här kunde både sjölejon och artister bada. Huset invigdes som cirkus 1899."],
+["Ja", "Hippodromen", "Historia", "Vad i huset var först i Malmö?", "Hissen", "Telefonen", "Biografen", "Rulltrappan", "Här fanns också restaurang, café, biljard och festsal. I dag är det teater."],
+["Ja", "Den knutna pistolen", "Arkitektur & konst", "Vems död fick konstnären att göra skulpturen?", "John Lennon", "Martin Luther King", "Olof Palme", "John F. Kennedy", "Carl Fredrik Reuterswärd kände John Lennon, som sköts 1980."],
+["Ja", "Den knutna pistolen", "Mat & kuriosa", "Var står ett annat känt exemplar av skulpturen?", "Vid FN i New York", "Vid Eiffeltornet i Paris", "På Röda torget i Moskva", "Vid Buckingham Palace i London", "Det finns ungefär 30 exemplar i världen. Omkring hälften står i Sverige."],
+["Ja", "Turning Torso", "Arkitektur & konst", "Vad inspirerade husets form?", "En människa som vrider sig", "En snäcka", "Ett träd i blåst", "En korkskruv", "Arkitekten Santiago Calatrava gjorde först en skulptur i vit marmor."],
+["Ja", "Turning Torso", "Mat & kuriosa", "Hur mycket är huset vridet från botten till toppen?", "90 grader", "45 grader", "180 grader", "360 grader", "Huset är 190 meter högt och har 54 våningar."],
+["Ja", "Turning Torso", "Mat & kuriosa", "Vad gjorde Felix Baumgartner här 2006?", "Hoppade fallskärm från taket", "Klättrade upp utan rep", "Gick på lina till Köpenhamn", "Cyklade nerför trapporna", "Han landade först på taket med fallskärm och hoppade sedan ner därifrån."],
+["Ja", "Malmö Opera", "Kultur & personer", "Hur stor är den runda scenen som kan snurra?", "20 meter bred", "5 meter bred", "10 meter bred", "40 meter bred", "Hela scenen är 600 kvadratmeter och är en av Europas större."],
+["Ja", "Malmö Opera", "Historia", "Vad hette huset när det öppnade 1944?", "Malmö Stadsteater", "Skånes Operahus", "Hippodromen", "Folkets hus", "Statsminister Per Albin Hansson och kronprinsparet var med på invigningen."],
+["Ja", "Malmö Konsthall", "Arkitektur & konst", "Hur många ljusinsläpp finns det i taket?", "Ungefär 550", "Ungefär 55", "Ungefär 150", "Ungefär 2 000", "Arkitekten Klas Anshelm ville fylla rummet med dagsljus."],
+["Ja", "Malmö Konsthall", "Arkitektur & konst", "Vilken konstnär visades när konsthallen öppnade 1975?", "Edvard Munch", "Pablo Picasso", "Andy Warhol", "Carl Larsson", "Hans berömda målning Skriet var med på utställningen."],
+["Ja", "Ribersborgs kallbadhus", "Historia", "Vad förstörde badhuset julen 1902?", "En storm", "En brand", "Ett fartyg", "Ett isberg", "Badhuset öppnade 1898 och byggdes snabbt upp igen efter stormen."],
+["Ja", "Ribersborgs kallbadhus", "Mat & kuriosa", "Vad togs bort från badhuset 1965?", "Hopptornet", "Bastun", "Bryggan", "Caféet", "Året efter tog Malmö stad över badhuset."],
+["Ja", "Mazetti", "Mat & kuriosa", "Vad tillverkades i den gamla fabriken?", "Choklad", "Korv", "Öl", "Glass", "Dansken Emil Nissen startade fabriken 1888."],
+["Ja", "Mazetti", "Kultur & personer", "Vad blev fabriken 2006?", "Ett kulturhus", "Ett sjukhus", "Ett varuhus", "Ett fängelse", "Tillverkningen i Malmö upphörde 1992."],
+["Ja", "Överallt", "Historia", "Vilket land hörde Malmö till före 1658?", "Danmark", "Norge", "Tyskland", "Polen", "Freden i Roskilde 1658 gjorde Malmö svenskt."],
+["Ja", "Överallt", "Historia", "Vad drog Malmös första spårvagnar 1887?", "Hästar", "Ångmaskiner", "Oxar", "Elmotorer", "De elektriska spårvagnarna kom 1906."],
+["Ja", "Överallt", "Kultur & personer", "Vad är Claus Mortensen känd för?", "Han förde den lutherska läran till Malmö", "Han ritade Stortorget", "Han startade Malmö FF", "Han byggde Öresundsbron", "Han predikade vid nuvarande Pildammarna den 29 maj 1527."],
+["Ja", "Överallt", "Kultur & personer", "Vilken berömd regissör arbetade på Malmö stadsteater på 1950-talet?", "Ingmar Bergman", "Victor Sjöström", "Lasse Hallström", "Roy Andersson", "Han kallade den stora scenen Stora Bu och den lilla Lilla pip."],
+["Ja", "Överallt", "Kultur & personer", "Vilken poet tog studenten på Malmö latinskola 1917?", "Hjalmar Gullberg", "Karin Boye", "Nils Ferlin", "Gunnar Ekelöf", "Han tog examen med lysande betyg."],
+["Ja", "Överallt", "Arkitektur & konst", "Sant eller falskt: Turning Torso är Nordens högsta byggnad.", "Falskt", "Sant", "", "", "Karlatornet i Göteborg är högre: 246 meter mot 190 meter."],
+["Ja", "Överallt", "Kultur & personer", "Sveriges första rockskiva spelades in i Malmö. Vilken stad nämns i titeln?", "Stockholm", "Malmö", "Göteborg", "New York", "Låten hette Stockholm Rock, trots att den spelades in hemma i Malmö."],
+["Ja", "Överallt", "Mat & kuriosa", "Vilket stort bageri började på Södra Förstadsgatan?", "Pågen", "Polarbröd", "Fazer", "Skogaholm", "Det hette först Påhlssons Bageri."]
+],
+"platser": [
+["Plats", "Latitud", "Longitud"],
+["Överallt", "", ""],
+["Karl X Gustav-statyn", "55.606133", "13.000244"],
+["Apoteket Lejonet", "55.605715", "13.001613"],
+["Davidshallsbron", "55.601123", "13.000827"],
+["Malmöhus slott", "55.60474", "12.98759"],
+["S:t Petri kyrka", "55.60694", "13.00361"],
+["Lilla torg", "55.6054", "12.99895"],
+["Rådhuset", "55.606454", "13.00137"],
+["Jörgen Kocks hus", "55.606917", "12.998826"],
+["Centralstationen", "55.60944", "13.00083"],
+["Hippodromen", "55.605472", "13.003114"],
+["Den knutna pistolen", "55.60875", "12.99724"],
+["Turning Torso", "55.613324", "12.976362"],
+["Malmö Opera", "55.59611", "12.99639"],
+["Malmö Konsthall", "55.595403", "12.999128"],
+["Ribersborgs kallbadhus", "55.605246", "12.96535"],
+["Mazetti", "55.594509", "13.007693"]
+],
+"engelska": [
+["Plats", "Fråga", "Rätt", "Fel1", "Fel2", "Fel3", "Fakta"],
+["Statue of Charles X Gustav", "Why does Charles X Gustav stand on Stortorget?", "Skåne became Swedish under him", "He founded Malmö", "He was born in Malmö", "He built Malmö Castle", "In the Peace of Roskilde in 1658, Skåne passed from Denmark to Sweden."],
+["Statue of Charles X Gustav", "In which year was the statue put up?", "1896", "1658", "1923", "1976", "John Börjeson made the statue. It was put up the same year as a big exhibition in Malmö."],
+["The Lion Pharmacy", "Look at the facade. What are the cherubs doing?", "They work as pharmacists", "They play instruments", "They bake bread", "They are fishing", "The house was built in 1896 for the pharmacist John Tesch. His bust is also on the facade."],
+["The Lion Pharmacy", "When was the Lion Pharmacy founded?", "1571", "1658", "1750", "1896", "It is the oldest pharmacy within Sweden's present borders. Today's building is from 1896."],
+["Davidshallsbron", "Whose shoes are on the bridge?", "Artists connected to Malmö", "Malmö FF football players", "The city's mayors", "Sailors from the harbour", "The artwork is called Way To Go and opened in 2014. Åsa Maria Bengtsson made the bronze shoes."],
+["Davidshallsbron", "What do the shoes point towards?", "A place that mattered to the artist", "Stortorget", "Copenhagen", "The artist's grave", "Stand behind a pair of shoes and look the same way!"],
+["Malmö Castle", "What was the castle used for between 1828 and 1909?", "Prison", "Hospital", "School", "Brewery", "The castle has been a museum since 1937."],
+["Malmö Castle", "What is special about Malmö Castle?", "It is the oldest surviving Renaissance castle in the Nordic countries", "It is the largest castle in the Nordic countries", "It is Sweden's tallest castle", "It is built entirely of wood", "The Danish king Christian III had the castle built in the 1530s."],
+["St. Peter's Church", "What is the church built of?", "Brick", "Marble", "Wood", "Concrete", "St. Peter's is from the 14th century and is Malmö's oldest surviving brick building."],
+["St. Peter's Church", "What happened in the church in November 1529?", "A crowd destroyed images of saints and altars", "The tower collapsed", "A Danish king was crowned", "The church burned down", "The attack was led by Claus Mortensen, who brought Lutheran teaching to Malmö."],
+["St. Peter's Church", "How tall is the altarpiece inside the church?", "15 metres", "5 metres", "9 metres", "25 metres", "It is from 1611 and is the tallest wooden altarpiece in northern Europe."],
+["Lilla torg", "Who moved here when Stortorget became too small?", "Bakers, butchers and fishmongers", "Goldsmiths and tailors", "Soldiers and officers", "Priests and monks", "The square dates from the 1590s. Each trade got its own side of the square."],
+["Lilla torg", "A bunch of grapes hangs above the gate of Faxeska gården. What does it recall?", "A wine and spirits company", "A fruit shop", "A vineyard in Malmö", "A school of painting", "The company was called Ad. Faxe & Söner. The house is from around 1760."],
+["The Town Hall", "What was special about the town hall when it was finished in the 1540s?", "It was the largest in the Nordic countries", "It was built of wood", "It had a church in the cellar", "It stood on an island", "Both the square and the town hall were considered the largest in the Nordic countries. Malmö wanted to show its power."],
+["The Town Hall", "The facade was rebuilt in the 1860s. In which style?", "Dutch Renaissance", "Functionalism", "Art Nouveau", "Baroque", "The architect was Helgo Zettervall."],
+["Jörgen Kock's House", "Which two posts did Jörgen Kock hold in the 16th century?", "Mayor and mint master", "Priest and doctor", "Pharmacist and baker", "Admiral and judge", "He began building the house in 1523. It is one of Malmö's best-preserved brick houses from that time."],
+["Jörgen Kock's House", "Which Swedish king stayed here for a week in 1524?", "Gustav Vasa", "Charles X Gustav", "Gustavus Adolphus", "Charles XII", "The king was in Malmö to negotiate with the Danes."],
+["Central Station", "What happened to the station building in 1866?", "It caught fire", "It was flooded", "It was moved", "It was blown up", "It was arson. A new station building was finished in 1872."],
+["Central Station", "What was fitted out on the ground floor in 1896?", "Waiting rooms for the royal family", "A cinema", "A bathhouse", "A postal museum", "The king had one room and the queen another. They are no longer used as waiting rooms."],
+["Hippodromen", "What could the circus floor be turned into?", "A pool of water", "An ice rink", "A glass dance floor", "A shooting range", "Both sea lions and performers could swim here. The house opened as a circus in 1899."],
+["Hippodromen", "What in the building was the first in Malmö?", "The lift", "The telephone", "The cinema", "The escalator", "There was also a restaurant, café, billiards and a ballroom. Today it is a theatre."],
+["The Knotted Gun", "Whose death made the artist create the sculpture?", "John Lennon", "Martin Luther King", "Olof Palme", "John F. Kennedy", "Carl Fredrik Reuterswärd knew John Lennon, who was shot in 1980."],
+["The Knotted Gun", "Where is another famous copy of the sculpture?", "At the UN in New York", "At the Eiffel Tower in Paris", "On Red Square in Moscow", "At Buckingham Palace in London", "There are about 30 copies in the world. Around half of them are in Sweden."],
+["Turning Torso", "What inspired the shape of the building?", "A twisting human being", "A seashell", "A tree in the wind", "A corkscrew", "The architect Santiago Calatrava first made a sculpture in white marble."],
+["Turning Torso", "How much does the building twist from bottom to top?", "90 degrees", "45 degrees", "180 degrees", "360 degrees", "The building is 190 metres tall and has 54 floors."],
+["Turning Torso", "What did Felix Baumgartner do here in 2006?", "Parachuted off the roof", "Climbed up without a rope", "Walked a tightrope to Copenhagen", "Cycled down the stairs", "He first landed on the roof by parachute and then jumped off it."],
+["Malmö Opera", "How big is the round revolving stage?", "20 metres wide", "5 metres wide", "10 metres wide", "40 metres wide", "The whole stage is 600 square metres and is one of the larger ones in Europe."],
+["Malmö Opera", "What was the building called when it opened in 1944?", "Malmö City Theatre", "Skåne Opera House", "Hippodromen", "The People's House", "Prime Minister Per Albin Hansson and the Crown Prince couple attended the opening."],
+["Malmö Konsthall", "How many skylights are there in the roof?", "About 550", "About 55", "About 150", "About 2,000", "The architect Klas Anshelm wanted to fill the room with daylight."],
+["Malmö Konsthall", "Which artist was shown when the art hall opened in 1975?", "Edvard Munch", "Pablo Picasso", "Andy Warhol", "Carl Larsson", "His famous work The Scream was in the exhibition."],
+["Ribersborg open-air bath", "What destroyed the bathhouse at Christmas 1902?", "A storm", "A fire", "A ship", "An iceberg", "The bathhouse opened in 1898 and was quickly rebuilt after the storm."],
+["Ribersborg open-air bath", "What was removed from the bathhouse in 1965?", "The diving tower", "The sauna", "The jetty", "The café", "The year after, the City of Malmö took over the bathhouse."],
+["Mazetti", "What was made in the old factory?", "Chocolate", "Sausages", "Beer", "Ice cream", "The Dane Emil Nissen started the factory in 1888."],
+["Mazetti", "What did the factory become in 2006?", "A cultural centre", "A hospital", "A department store", "A prison", "Production in Malmö ended in 1992."],
+["Anywhere", "Which country did Malmö belong to before 1658?", "Denmark", "Norway", "Germany", "Poland", "The Peace of Roskilde in 1658 made Malmö Swedish."],
+["Anywhere", "What pulled Malmö's first trams in 1887?", "Horses", "Steam engines", "Oxen", "Electric motors", "The electric trams arrived in 1906."],
+["Anywhere", "What is Claus Mortensen known for?", "He brought Lutheran teaching to Malmö", "He designed Stortorget", "He founded Malmö FF", "He built the Öresund Bridge", "He preached near today's Pildammarna park on 29 May 1527."],
+["Anywhere", "Which famous director worked at Malmö City Theatre in the 1950s?", "Ingmar Bergman", "Victor Sjöström", "Lasse Hallström", "Roy Andersson", "He nicknamed the big stage Stora Bu (\"Big Boo\") and the small one Lilla pip (\"Little Peep\")."],
+["Anywhere", "Which poet graduated from Malmö Latin School in 1917?", "Hjalmar Gullberg", "Karin Boye", "Nils Ferlin", "Gunnar Ekelöf", "He graduated with brilliant grades."],
+["Anywhere", "True or false: Turning Torso is the tallest building in the Nordic countries.", "False", "True", "", "", "Karlatornet in Gothenburg is taller: 246 metres against 190 metres."],
+["Anywhere", "Sweden's first rock record was made in Malmö. Which city is in the title?", "Stockholm", "Malmö", "Gothenburg", "New York", "The song was called Stockholm Rock, even though it was recorded at home in Malmö."],
+["Anywhere", "Which big bakery started on Södra Förstadsgatan?", "Pågen", "Polarbröd", "Fazer", "Skogaholm", "It was first called Påhlssons Bageri."]
+],
+"tyska": [
+["Plats", "Fråga", "Rätt", "Fel1", "Fel2", "Fel3", "Fakta"],
+["Statue von Karl X. Gustav", "Warum steht gerade Karl X. Gustav auf dem Stortorget?", "Unter ihm wurde Schonen schwedisch", "Er gründete Malmö", "Er wurde in Malmö geboren", "Er baute das Schloss Malmöhus", "Mit dem Frieden von Roskilde 1658 ging Schonen von Dänemark an Schweden."],
+["Statue von Karl X. Gustav", "In welchem Jahr wurde die Statue aufgestellt?", "1896", "1658", "1923", "1976", "John Börjeson schuf die Statue. Sie wurde im Jahr einer großen Ausstellung in Malmö aufgestellt."],
+["Löwenapotheke", "Schau dir die Fassade an. Was machen die Engelchen?", "Sie arbeiten als Apotheker", "Sie spielen Instrumente", "Sie backen Brot", "Sie angeln", "Das Haus wurde 1896 für den Apotheker John Tesch gebaut. Auch seine Büste ist an der Fassade."],
+["Löwenapotheke", "Wann wurde die Löwenapotheke gegründet?", "1571", "1658", "1750", "1896", "Sie ist die älteste Apotheke innerhalb der heutigen Grenzen Schwedens. Das heutige Haus ist von 1896."],
+["Davidshallsbron", "Wessen Schuhe stehen auf der Brücke?", "Künstler mit Verbindung zu Malmö", "Fußballspieler von Malmö FF", "Die Bürgermeister der Stadt", "Seeleute aus dem Hafen", "Das Kunstwerk heißt Way To Go und wurde 2014 eingeweiht. Åsa Maria Bengtsson schuf die Bronzeschuhe."],
+["Davidshallsbron", "Wohin zeigen die Schuhe?", "Auf einen Ort, der dem Künstler wichtig war", "Auf den Stortorget", "Nach Kopenhagen", "Auf das Grab des Künstlers", "Stell dich hinter ein Paar Schuhe und schau in dieselbe Richtung!"],
+["Schloss Malmöhus", "Wozu diente das Schloss zwischen 1828 und 1909?", "Gefängnis", "Krankenhaus", "Schule", "Brauerei", "Seit 1937 ist das Schloss ein Museum."],
+["Schloss Malmöhus", "Was ist das Besondere am Schloss Malmöhus?", "Es ist das älteste erhaltene Renaissanceschloss Nordeuropas", "Es ist das größte Schloss Nordeuropas", "Es ist das höchste Schloss Schwedens", "Es ist ganz aus Holz gebaut", "Der dänische König Christian III. ließ das Schloss in den 1530er Jahren bauen."],
+["St.-Petri-Kirche", "Woraus ist die Kirche gebaut?", "Backstein", "Marmor", "Holz", "Beton", "St. Petri stammt aus dem 14. Jahrhundert und ist Malmös ältester erhaltener Backsteinbau."],
+["St.-Petri-Kirche", "Was geschah im November 1529 in der Kirche?", "Eine Menschenmenge zerstörte Heiligenbilder und Altäre", "Der Turm stürzte ein", "Ein dänischer König wurde gekrönt", "Die Kirche brannte ab", "Den Bildersturm führte Claus Mortensen an, der die lutherische Lehre nach Malmö brachte."],
+["St.-Petri-Kirche", "Wie hoch ist der Altar in der Kirche?", "15 Meter", "5 Meter", "9 Meter", "25 Meter", "Er ist von 1611 und der höchste Holzaltar Nordeuropas."],
+["Lilla torg", "Wer zog hierher, als der Stortorget zu klein wurde?", "Bäcker, Metzger und Fischhändler", "Goldschmiede und Schneider", "Soldaten und Offiziere", "Priester und Mönche", "Der Platz entstand in den 1590er Jahren. Jeder Beruf bekam seine eigene Seite des Platzes."],
+["Lilla torg", "Über dem Tor von Faxeska gården hängt eine Weintraube. Woran erinnert sie?", "An eine Wein- und Spirituosenfirma", "An einen Obstladen", "An einen Weinberg in Malmö", "An eine Malschule", "Die Firma hieß Ad. Faxe & Söner. Das Haus ist von etwa 1760."],
+["Rathaus", "Was war das Besondere am Rathaus, als es in den 1540er Jahren fertig war?", "Es war das größte Nordeuropas", "Es war aus Holz gebaut", "Es hatte eine Kirche im Keller", "Es stand auf einer Insel", "Platz und Rathaus galten als die größten Nordeuropas. Malmö wollte seine Macht zeigen."],
+["Rathaus", "Die Fassade wurde in den 1860er Jahren umgebaut. In welchem Stil?", "Niederländische Renaissance", "Funktionalismus", "Jugendstil", "Barock", "Der Architekt hieß Helgo Zettervall."],
+["Jörgen-Kock-Haus", "Welche zwei Ämter hatte Jörgen Kock im 16. Jahrhundert?", "Bürgermeister und Münzmeister", "Priester und Arzt", "Apotheker und Bäcker", "Admiral und Richter", "Er begann 1523 mit dem Bau. Es ist eines der besterhaltenen Backsteinhäuser Malmös aus dieser Zeit."],
+["Jörgen-Kock-Haus", "Welcher schwedische König wohnte hier 1524 eine Woche lang?", "Gustav Vasa", "Karl X. Gustav", "Gustav II. Adolf", "Karl XII.", "Der König war in Malmö, um mit den Dänen zu verhandeln."],
+["Hauptbahnhof", "Was geschah 1866 mit dem Bahnhofsgebäude?", "Es brannte", "Es wurde überschwemmt", "Es wurde versetzt", "Es wurde gesprengt", "Es war Brandstiftung. Ein neues Bahnhofsgebäude war 1872 fertig."],
+["Hauptbahnhof", "Was wurde 1896 im Erdgeschoss eingerichtet?", "Wartesäle für die Königsfamilie", "Ein Kino", "Ein Badehaus", "Ein Postmuseum", "Der König bekam einen Saal, die Königin einen anderen. Sie dienen nicht mehr als Wartesäle."],
+["Hippodromen", "In was ließ sich der Zirkusboden verwandeln?", "In ein Wasserbecken", "In eine Eisbahn", "In eine Tanzfläche aus Glas", "In einen Schießstand", "Hier konnten Seelöwen und Artisten baden. Das Haus wurde 1899 als Zirkus eröffnet."],
+["Hippodromen", "Was in dem Haus war das erste in Malmö?", "Der Aufzug", "Das Telefon", "Das Kino", "Die Rolltreppe", "Es gab auch Restaurant, Café, Billard und Festsaal. Heute ist es ein Theater."],
+["Der verknotete Revolver", "Wessen Tod brachte den Künstler zu dieser Skulptur?", "John Lennon", "Martin Luther King", "Olof Palme", "John F. Kennedy", "Carl Fredrik Reuterswärd kannte John Lennon, der 1980 erschossen wurde."],
+["Der verknotete Revolver", "Wo steht ein anderes bekanntes Exemplar der Skulptur?", "Bei der UNO in New York", "Am Eiffelturm in Paris", "Auf dem Roten Platz in Moskau", "Am Buckingham Palace in London", "Weltweit gibt es etwa 30 Exemplare. Rund die Hälfte steht in Schweden."],
+["Turning Torso", "Was inspirierte die Form des Hauses?", "Ein Mensch, der sich dreht", "Eine Muschel", "Ein Baum im Wind", "Ein Korkenzieher", "Der Architekt Santiago Calatrava schuf zuerst eine Skulptur aus weißem Marmor."],
+["Turning Torso", "Wie stark ist das Haus von unten bis oben gedreht?", "90 Grad", "45 Grad", "180 Grad", "360 Grad", "Das Haus ist 190 Meter hoch und hat 54 Stockwerke."],
+["Turning Torso", "Was machte Felix Baumgartner hier 2006?", "Sprang mit dem Fallschirm vom Dach", "Kletterte ohne Seil hinauf", "Lief auf einem Seil nach Kopenhagen", "Fuhr mit dem Rad die Treppen hinunter", "Er landete zuerst mit dem Fallschirm auf dem Dach und sprang dann hinunter."],
+["Malmö Opera", "Wie groß ist die runde Drehbühne?", "20 Meter breit", "5 Meter breit", "10 Meter breit", "40 Meter breit", "Die ganze Bühne ist 600 Quadratmeter groß und eine der größeren Europas."],
+["Malmö Opera", "Wie hieß das Haus bei der Eröffnung 1944?", "Stadttheater Malmö", "Opernhaus Schonen", "Hippodromen", "Volkshaus", "Ministerpräsident Per Albin Hansson und das Kronprinzenpaar waren bei der Eröffnung dabei."],
+["Malmö Konsthall", "Wie viele Oberlichter hat das Dach?", "Etwa 550", "Etwa 55", "Etwa 150", "Etwa 2.000", "Der Architekt Klas Anshelm wollte den Raum mit Tageslicht füllen."],
+["Malmö Konsthall", "Welcher Künstler wurde zur Eröffnung 1975 gezeigt?", "Edvard Munch", "Pablo Picasso", "Andy Warhol", "Carl Larsson", "Sein berühmtes Werk Der Schrei war in der Ausstellung zu sehen."],
+["Kaltbadehaus Ribersborg", "Was zerstörte das Badehaus an Weihnachten 1902?", "Ein Sturm", "Ein Feuer", "Ein Schiff", "Ein Eisberg", "Das Badehaus öffnete 1898 und wurde nach dem Sturm schnell wieder aufgebaut."],
+["Kaltbadehaus Ribersborg", "Was wurde 1965 am Badehaus abgebaut?", "Der Sprungturm", "Die Sauna", "Der Steg", "Das Café", "Ein Jahr später übernahm die Stadt Malmö das Badehaus."],
+["Mazetti", "Was wurde in der alten Fabrik hergestellt?", "Schokolade", "Wurst", "Bier", "Speiseeis", "Der Däne Emil Nissen gründete die Fabrik 1888."],
+["Mazetti", "Was wurde 2006 aus der Fabrik?", "Ein Kulturhaus", "Ein Krankenhaus", "Ein Kaufhaus", "Ein Gefängnis", "Die Produktion in Malmö endete 1992."],
+["Überall", "Zu welchem Land gehörte Malmö vor 1658?", "Dänemark", "Norwegen", "Deutschland", "Polen", "Der Frieden von Roskilde 1658 machte Malmö schwedisch."],
+["Überall", "Was zog 1887 die ersten Straßenbahnen in Malmö?", "Pferde", "Dampfmaschinen", "Ochsen", "Elektromotoren", "Die elektrischen Straßenbahnen kamen 1906."],
+["Überall", "Wofür ist Claus Mortensen bekannt?", "Er brachte die lutherische Lehre nach Malmö", "Er entwarf den Stortorget", "Er gründete Malmö FF", "Er baute die Öresundbrücke", "Er predigte am 29. Mai 1527 beim heutigen Park Pildammarna."],
+["Überall", "Welcher berühmte Regisseur arbeitete in den 1950er Jahren am Stadttheater Malmö?", "Ingmar Bergman", "Victor Sjöström", "Lasse Hallström", "Roy Andersson", "Er nannte die große Bühne Stora Bu („Großes Buh“) und die kleine Lilla pip („Kleiner Pieps“)."],
+["Überall", "Welcher Dichter machte 1917 an der Lateinschule Malmö Abitur?", "Hjalmar Gullberg", "Karin Boye", "Nils Ferlin", "Gunnar Ekelöf", "Er bestand mit glänzenden Noten."],
+["Überall", "Richtig oder falsch: Turning Torso ist das höchste Gebäude Nordeuropas.", "Falsch", "Richtig", "", "", "Karlatornet in Göteborg ist höher: 246 Meter gegenüber 190 Metern."],
+["Überall", "Schwedens erste Rockplatte entstand in Malmö. Welche Stadt steht im Titel?", "Stockholm", "Malmö", "Göteborg", "New York", "Der Titel hieß Stockholm Rock, obwohl er zu Hause in Malmö aufgenommen wurde."],
+["Überall", "Welche Großbäckerei begann in der Södra Förstadsgatan?", "Pågen", "Polarbröd", "Fazer", "Skogaholm", "Sie hieß zuerst Påhlssons Bageri."]
+]
 }
